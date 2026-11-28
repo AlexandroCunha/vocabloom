@@ -52,7 +52,8 @@ function showPlans(stage, focus, onCode, onBack) {
   stage.innerHTML = '<section class="panel plans"><h2>Plans</h2><p class="sub">Prices include VAT.</p>'
     + sections.join('') + studentPlans()
     + '<div class="btns"><button id="have-code">I have a school access code</button></div>'
-    + '<div class="btns"><button class="ghost" id="plans-back">Back</button></div></section>';
+    + '<div class="btns"><button class="ghost" id="plans-back">Back</button></div>'
+    + '<p class="sub"><a href="terms.html">Terms of use and licence</a> &middot; <a href="privacy.html">Privacy notice</a></p></section>';
   $('#have-code').onclick = onCode;
   $('#plans-back').onclick = onBack;
 }

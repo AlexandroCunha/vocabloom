@@ -26,7 +26,7 @@ test('the app sets no cookies and has no analytics or tracking', () => {
 
 test('the only requests the app makes are the login, the PDF conversion, short links and the demo file', () => {
   const urls = [...new Set([...allSource().matchAll(/fetch\(\s*'([^']*)'/g)].map(match => match[1]))].sort();
-  assert.deepEqual(urls, ['/api/convert', '/api/session', '/api/share', '/api/share?id=', 'demo.json']);
+  assert.deepEqual(urls, ['/api/account', '/api/convert', '/api/session', '/api/share', '/api/share?id=', 'demo.json']);
 });
 
 /** Everything a student touches: answers, the review deck, read-aloud, the home page. None of it may use the network. */

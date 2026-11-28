@@ -105,6 +105,20 @@ Students uploading their own PDFs would send personal data to the server, which 
 - **DPIA:** complete it before launch (Art. 35).
 - **Information:** a plain-language notice for students and families (Arts. 12 to 14).
 
+## 8c. Ireland and the European Union (draft, to be checked by an adviser)
+
+- **Ireland:** GDPR and the Data Protection Act 2018. The supervisory authority is the Data Protection Commission, which leads on cross-border processing in the EU (Article 56 GDPR). The age for a child&rsquo;s own consent to an online service is 16 (section 31). Consumer contracts are governed by the Consumer Rights Act 2022. Electronic communications and device storage: S.I. 336 of 2011.
+- **EU Digital Fairness Act:** proposed by the Commission on 11 November 2026 (COM(2026) 1100). It is not law yet. It would require a termination button and reminders before a free trial turns into a paid plan. Watch its progress.
+- **Withdrawal button:** Directive (EU) 2023/2673 requires a withdrawal function for online contracts from 19 June 2026. The account must have one.
+- **Operator status:** a sole trader resident in Ireland, trading as Vocabloom. The Data Protection Commission is the lead authority. Before taking payment, register as self-employed with Revenue and register the business name with the CRO. The full checklist is in `docs/legal/sole-trader-ireland.md`.
+- **Service area:** the service is not offered to customers in the United Kingdom at present.
+- **VAT:** [confirm with an accountant]. An Irish seller of digital services to consumers in other EU countries normally registers for the EU One-Stop Shop through Revenue and charges the VAT of the customer&rsquo;s country.
+
+### Parked: United Kingdom (not in scope now)
+
+- The service is not offered to UK customers. When payments go live, the checkout should block UK billing addresses, and the privacy notice and terms must stay in line with that.
+- If UK customers are ever targeted, these apply: UK GDPR and the Data Protection Act 2018, the ICO, the age of consent of 13 (section 9, to be confirmed), a UK representative (Article 27 UK GDPR), UK VAT rules for overseas digital sellers, UK transfer safeguards (the International Data Transfer Agreement or the Addendum), the UK subscription rules of the Digital Markets, Competition and Consumers Act 2024 (expected 2027; check the official date on legislation.gov.uk), and PECR 2003.
+
 ## 9. Accessibility
 
 The interface uses labelled fields, live regions for feedback and large tap targets. The listen buttons have text labels for screen readers, and the tappable words in a word bank can be reached and used with a keyboard. Public bodies and many education services are expected to meet accessibility standards (WCAG 2.1 AA is the usual target). Test with a screen reader and keyboard before wide use.

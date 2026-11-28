@@ -147,7 +147,7 @@ test('GET /api/account tells a customer their plan, and refuses a wrong or expir
 test('GET /api/account refuses other methods', async () => {
   const handler = createHandler({ store: createMemoryBackend(clock(0)), now: clock(0) });
   const res = fakeResponse();
-  await handler({ method: 'POST', headers: {}, socket: { remoteAddress: '10.0.0.5' } }, res);
+  await handler({ method: 'PUT', headers: {}, socket: { remoteAddress: '10.0.0.5' } }, res);
   assert.equal(res.statusCode, 405);
 });
 

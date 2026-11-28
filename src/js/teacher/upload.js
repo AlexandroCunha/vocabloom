@@ -38,7 +38,9 @@ function uploadStepHtml() {
     + '<label class="f" for="code">School access code</label><input type="password" id="code" autocomplete="current-password" placeholder="Ask your school admin">'
     + '<div class="err" id="err" role="alert" hidden></div>'
     + '<div class="btns"><button id="go" disabled>Convert to interactive page</button></div>'
-    + '<div class="btns"><button class="ghost" id="demo">Try the demo worksheet</button></div></div></section>';
+    + '<div class="btns"><button class="ghost" id="demo">Try the demo worksheet</button></div>'
+    + (rememberedSession() ? '<div class="btns"><button class="ghost" id="my-plan">My plan</button></div>' : '')
+    + '</div></section>';
 }
 
 function showUploadError(message) {
@@ -175,4 +177,8 @@ function renderUploadStep(session, nav) {
   });
   $('#go').onclick = convert;
   $('#demo').onclick = loadDemo;
+  // Only someone who has logged in has a plan to look at.
+  if (rememberedSession() && $('#my-plan')) {
+    $('#my-plan').onclick = () => renderAccount($('#stage'), () => renderUploadStep(session, nav));
+  }
 }
