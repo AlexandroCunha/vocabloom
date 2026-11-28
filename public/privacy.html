@@ -5,13 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vocabloom privacy notice</title>
 <style>
-  body{margin:0;font-family:"Avenir Next",Avenir,-apple-system,"Segoe UI",system-ui,sans-serif;line-height:1.6;color:#1b2b27;background:#f4f8f7}
-  main{max-width:720px;margin:0 auto;padding:32px 20px 64px}
-  h1{margin:0 0 8px}h2{margin-top:32px}h3{margin:20px 0 4px;font-size:1.05em}
-  .todo{background:#fff4d6;border:1px solid #e8c766;border-radius:10px;padding:12px 14px}
-  table{width:100%;border-collapse:collapse;font-size:.95em}
-  th,td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid #d7e3e0}
-  a{color:#1f6e83}
+  :root{--serif:Charter,"Bitstream Charter","Sitka Text",Cambria,"Noto Serif",Georgia,serif}
+  body{margin:0;font-family:"Avenir Next",Avenir,-apple-system,"Segoe UI",system-ui,sans-serif;font-size:17px;line-height:1.65;color:#33474F;background:#E6EFF2}
+  main{box-sizing:border-box;max-width:800px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:40px 18px 64px 30px;background:linear-gradient(90deg,transparent 12px,#B4252A 12px 14px,transparent 14px) #fff;overflow-wrap:break-word}
+  @media (min-width:640px){main{padding:56px 48px 80px 84px;background:linear-gradient(90deg,transparent 54px,#B4252A 54px 56px,transparent 56px) #fff}}
+  h1,h2,h3{font-family:var(--serif);color:#14303D;line-height:1.2;text-wrap:balance}
+  h1{margin:0 0 12px;font-size:clamp(32px,5vw,44px)}h2{margin:44px 0 8px;font-size:26px}h3{margin:28px 0 4px;font-size:20px}
+  .todo{background:#FFF4DC;border-radius:10px;padding:14px 18px;color:#5C4000}
+  table{width:100%;border-collapse:collapse;font-size:16px}
+  th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid #BFD3DA}
+  a{color:#1F6E83;text-underline-offset:3px}
+  a:focus-visible{outline:3px solid #1F6E83;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -33,7 +37,7 @@
 <h2>What happens to your data</h2>
 <h3>On our server</h3>
 <ul>
-  <li><strong>PDF files.</strong> Our server first makes a clean copy in memory. It leaves out the document properties (such as the author, the program and the dates), hidden metadata, attachments, scripts, the names of comment authors, old versions, and the details inside photos such as the place. Only the clean copy goes to the AI service (Anthropic), which returns the exercises. A PDF that cannot be cleaned is refused. The visible text and pictures are not changed. Vocabloom does not keep the PDF or the copy. Under its standard terms for business customers, Anthropic deletes what it receives and returns within 30 days, and does not use it to train its models. If its checks find a possible breach of its usage policy, it can keep the content for up to 2 years and safety scores for up to 7 years. It can also keep data longer if the law requires it. [Confirm that this account uses the standard terms.]</li>
+  <li><strong>PDF files.</strong> Our server first makes a clean copy in memory. It leaves out the document properties (such as the author, the program and the dates), hidden metadata, attachments, scripts, the names of comment authors, old versions, and the details inside photos such as the place. Only the clean copy goes to the AI service (Anthropic), which returns the exercises. A PDF that cannot be cleaned is refused. The visible text and pictures are not changed. Vocabloom does not keep the PDF or the copy. Under its standard terms for business customers, Anthropic deletes what it receives and returns within 30 days, and does not use it to train its models. If its checks find a possible breach of its usage policy, it can keep the content for up to 2 years and safety scores for up to 7 years. It can also keep data longer if the law requires it. Our account uses the standard 30 days, and the option to send feedback to Anthropic is off.</li>
   <li><strong>Converted worksheets.</strong> The exercises that come back (never the PDF) are kept for 7 days under a fingerprint of the clean copy, so the same file does not go to the AI again. If the AI reports personal data in a file, we do not keep the result. This check can miss something.</li>
   <li><strong>Short links and QR codes.</strong> Only if a teacher creates one, a copy of that worksheet is kept for 90 days. When a student opens it, our server and the hosting provider see that request (link, IP address and time). Long links hold the worksheet themselves and do not do this.</li>
   <li><strong>Usage counters.</strong> We count wrong codes, requests and conversions, to stop abuse and control costs. These counters use a keyed hash of the IP address or e-mail address, a short label of the code, or the name that a school gave to a teacher&rsquo;s code. We never store the IP address itself. They end after at most 2 days. The balance of a paid plan has its own counters (see the table).</li>
@@ -75,11 +79,11 @@
 
 <h2>Why we process data</h2>
 <table>
-  <tr><th>Purpose</th><th>Legal basis (Article 6 GDPR) [to be confirmed in the review]</th></tr>
+  <tr><th>Purpose</th><th>Legal basis (Article 6 GDPR)</th></tr>
   <tr><td>To provide the service you ordered, and to send codes, confirmations, reminders and important changes</td><td>The contract, Article 6(1)(b). If you act for an organisation: legitimate interests, Article 6(1)(f)</td></tr>
   <tr><td>To record and carry out withdrawals and terminations, and to keep tax records</td><td>Legal obligations, Article 6(1)(c)</td></tr>
   <tr><td>To keep the service secure, control costs and allow one trial per person</td><td>Legitimate interests, Article 6(1)(f)</td></tr>
-  <tr><td>Student plans bought by a parent or guardian</td><td>For the buyer: the contract, Article 6(1)(b). For the student: legitimate interests, Article 6(1)(f), as set out in the impact assessment</td></tr>
+  <tr><td>Student plans bought by a parent or guardian</td><td>For the buyer: the contract, Article 6(1)(b). For the student: legitimate interests, Article 6(1)(f). These plans are closed, and stay closed until their impact assessment is complete</td></tr>
   <tr><td>Teaching by a school</td><td>Chosen by the school as controller</td></tr>
 </table>
 <p>You need to give the data marked as required to place an order. Without it, we cannot provide the service.</p>
@@ -99,8 +103,8 @@
   <tr><td>Hashes for the free trial</td><td>2 years</td></tr>
   <tr><td>Note that a reminder was sent (no address)</td><td>90 days</td></tr>
   <tr><td>Backups of accounts, links and balances</td><td>At most 30 days, kept by the operator on an encrypted device</td></tr>
-  <tr><td>Payment, invoice and consent records in Stripe</td><td>Tax records: at least 6 years. Stripe also keeps data for as long as its own legal duties require. [Confirm when the 6 years start, and how long to keep what you confirmed when ordering.]</td></tr>
-  <tr><td>Withdrawals, terminations and messages in the operator&rsquo;s mailbox</td><td>[Period needed to prove that they were handled; confirm.]</td></tr>
+  <tr><td>Payment, invoice and consent records in Stripe</td><td>Tax records: 6 years after the end of the tax year they belong to, or longer if the law requires it. What you confirmed when ordering: 6 years after the contract ends. Stripe also keeps data for as long as its own legal duties require</td></tr>
+  <tr><td>Withdrawals, terminations and messages in the operator&rsquo;s mailbox</td><td>Withdrawals and terminations: 6 years after the contract ends. Other messages: 1 year after our last reply. Longer only if the law requires it, or while a dispute is open</td></tr>
   <tr><td>E-mail records at Resend</td><td>30 days, including the text of e-mails with access codes. After our account ends, up to 90 days</td></tr>
   <tr><td>Hosting logs</td><td>Up to 30 days</td></tr>
   <tr><td>Data on the device</td><td>Until you delete it</td></tr>
@@ -110,10 +114,10 @@
 <ul>
   <li><strong>AI provider:</strong> Anthropic Ireland, Limited receives the clean PDF and works as our processor. The AI can run in any country where Anthropic works, and the data is stored in the United States. There is no EU option at present.</li>
   <li><strong>Hosting provider:</strong> Vercel receives technical request data. Our functions run in Dublin, Ireland, and pages are delivered through its global network. Vercel Inc. says that its main places of processing are in the United States. We use its Pro plan, which its data processing agreement covers. The AI training setting of our account is off.</li>
-  <li><strong>Storage provider:</strong> Upstash keeps the server data described above. The database is in Dublin, Ireland, and its settings show no copies in other regions. Upstash, Inc. is a company in the United States, and some support or other processing can take place outside Ireland. [Confirm which terms apply to a database bought through Vercel.]</li>
-  <li><strong>Payment provider:</strong> Stripe receives your name, e-mail address, billing and payment details and what you confirmed. It works as our processor to provide its payment services. It is an independent controller for other purposes, such as preventing fraud and loss, security, its legal duties, its own billing, and improving its products. Data goes to Stripe, LLC in the United States, and can go to other countries. [Confirm which Stripe company is in our account.]</li>
+  <li><strong>Storage provider:</strong> Upstash keeps the server data described above. The database is in Dublin, Ireland, and its settings show no copies in other regions. Upstash, Inc. is a company in the United States, and some support or other processing can take place outside Ireland. We got the database through Vercel, which names Upstash&rsquo;s own terms for it. Upstash&rsquo;s data processing agreement is part of those terms.</li>
+  <li><strong>Payment provider:</strong> Stripe receives your name, e-mail address, billing and payment details and what you confirmed. It works as our processor to provide its payment services. It is an independent controller for other purposes, such as preventing fraud and loss, security, its legal duties, its own billing, and improving its products. Data goes to Stripe, LLC in the United States, and can go to other countries. Under Stripe&rsquo;s agreement, the company for accounts in Ireland is Stripe Payments Europe, Limited (Ireland). Stripe Technology Europe, Limited is also a party where the terms of a Stripe service say so.</li>
   <li><strong>E-mail provider:</strong> Resend (Plus Five Five, Inc.) is our processor. It receives the address and text of the e-mails we send, including access codes, and stores them in the United States, also when they are sent from Ireland. It also uses another provider to check samples of e-mails for spam and phishing.</li>
-  <li><strong>The operator&rsquo;s mailbox:</strong> Google (Gmail) receives withdrawals, terminations and messages sent to the operator. [Move to a business mailbox with a data processing agreement, then name it here.]</li>
+  <li><strong>The operator&rsquo;s mailbox:</strong> Google (Gmail) receives withdrawals, terminations and messages sent to the operator. This is a free Gmail account. Google says that it does not offer a data processing agreement for it and is not a processor for it. Please do not send worksheets to this address, and write only what we need to answer you.</li>
 </ul>
 <p>We do not sell personal data.</p>
 
@@ -122,10 +126,10 @@
 <ul>
   <li><strong>Anthropic:</strong> its agreement uses the EU Standard Contractual Clauses.</li>
   <li><strong>Vercel, Stripe and Resend:</strong> they say that they take part in the EU-US Data Privacy Framework. Their agreements also use the Standard Contractual Clauses.</li>
-  <li><strong>Upstash:</strong> its documents name the EU-US Data Privacy Framework or the Standard Contractual Clauses.</li>
-  <li><strong>The operator&rsquo;s mailbox:</strong> [add the safeguard of the business mailbox].</li>
+  <li><strong>Upstash:</strong> its agreement uses the EU-US Data Privacy Framework, and the Standard Contractual Clauses where that framework is not enough.</li>
+  <li><strong>The operator&rsquo;s mailbox:</strong> Google says that it takes part in the EU-US Data Privacy Framework, and uses the Standard Contractual Clauses where they are required. [To be confirmed in the review: whether this covers messages in a free account.]</li>
 </ul>
-<p>[Check each company on the official Data Privacy Framework list, and any transfer assessments that are needed.] You can ask us for a copy of the safeguards.</p>
+<p>On 28 November 2026, the official Data Privacy Framework list showed Vercel Inc., Stripe, LLC, Upstash, Inc., Resend and Google LLC as active. Resend&rsquo;s renewal was under review. Anthropic was not on the list, so we rely on the Standard Contractual Clauses for it. [Complete the transfer assessments that are needed.] You can ask us for a copy of the safeguards.</p>
 
 <h2>How the data is protected</h2>
 <p>Connections are encrypted (HTTPS). Codes and login tokens are kept only as hashes. Only the page&rsquo;s own script may run. We limit guesses and conversions, check everything the AI returns, and keep access rights small. Please report a security problem as described in <code>/.well-known/security.txt</code>. No system is completely secure.</p>

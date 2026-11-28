@@ -54,9 +54,10 @@ async function loadShop() {
 
 function planCardHtml(plan) {
   const offer = OFFERS[plan];
-  return '<article class="card offer"><h3>' + esc(offer.title) + '</h3><p class="price">' + esc(fullPrice(offer)) + '</p>'
-    + '<ul>' + offer.lines.map(line => '<li>' + esc(line) + '</li>').join('') + '</ul>'
-    + '<div class="btns" data-buy="' + esc(plan) + '"><p class="sub">Checking&hellip;</p></div></article>';
+  return '<article class="offer"><div><h4>' + esc(offer.title) + '</h4>'
+    + '<ul>' + offer.lines.map(line => '<li>' + esc(line) + '</li>').join('') + '</ul></div>'
+    + '<div><p class="price">' + esc(priceText(offer.price)) + '<span>' + esc(fullPrice(offer).slice(priceText(offer.price).length)) + '</span></p>'
+    + '<div class="btns" data-buy="' + esc(plan) + '"><p class="sub">Checking&hellip;</p></div></div></article>';
 }
 
 const planGroupHtml = (title, plans) => '<h3>' + esc(title) + '</h3><div class="offers">' + plans.map(planCardHtml).join('') + '</div>';
@@ -147,7 +148,7 @@ function renderOrder(stage, shop, { plan, trial }, onBack) {
     + consentsHtml(consents)
     + '<p class="sub">Please read: ' + pages.map(([href, label]) => '<a href="' + href + '" target="_blank" rel="noopener">' + label + '</a>').join(' &middot; ') + '</p>'
     + withdrawalInfoHtml(!consents.some(({ name }) => name === 'organisation'))
-    + '<div class="card offer summary"><h3>' + esc(offer.title) + '</h3><p class="price">' + esc(fullPrice(offer)) + '</p>'
+    + '<div class="offer summary"><h3>' + esc(offer.title) + '</h3><p class="price">' + esc(fullPrice(offer)) + '</p>'
     + '<ul>' + offer.lines.map(line => '<li>' + esc(line) + '</li>').join('') + '<li>' + esc(PAGES_NOTE) + '</li></ul>'
     + '<h4>Price and length</h4>' + orderTermsHtml(offer, trial) + '</div>'
     + '<div class="err" id="o-err" role="alert" hidden></div>'
@@ -187,11 +188,15 @@ function renderOrder(stage, shop, { plan, trial }, onBack) {
 /** Who is using Vocabloom. `onCode` opens the upload step for teachers and schools. */
 function showStartScreen(stage, onCode) {
   const again = () => showStartScreen(stage, onCode);
-  stage.innerHTML = '<section class="panel start"><h2>Who is using Vocabloom?</h2>'
-    + '<p class="sub">Pick the option that fits you. You can see the plans first.</p>'
-    + '<div class="btns"><button id="who-teacher">I am a teacher</button></div>'
-    + '<div class="btns"><button id="who-school">I am a school</button></div>'
-    + '<div class="btns"><button class="ghost" id="who-student">I am a student</button></div>' + helpLinksHtml() + '</section>';
+  stage.innerHTML = '<div class="start"><div class="start-intro"><h2>Turn a PDF worksheet into a page students can answer on their phones</h2>'
+    + '<p class="lead">AI finds the exercises. You check them and share a link. Students do not need to log in to open it.</p></div>'
+    + '<section class="who" aria-labelledby="who-title"><h3 id="who-title">Who is using Vocabloom?</h3><div class="who-list">'
+    + '<button id="who-teacher"><b>I am a teacher</b>See the plans or use your code</button>'
+    + '<button id="who-school"><b>I am a school</b>See school plans or use your code</button>'
+    + '<button id="who-student"><b>I am a student</b>See if student mode is open</button></div>'
+    + '<p class="who-deck">Do you already practise here? <a href="#review">Open my review deck</a></p></section>'
+    + sampleHtml() + helpLinksHtml() + '</div>';
+  startSample($('.sample', stage));
   $('#who-teacher').onclick = () => showPlans(stage, 'teacher', onCode, again);
   $('#who-school').onclick = () => showPlans(stage, 'school', onCode, again);
   $('#who-student').onclick = () => showStudentScreen(stage, again);

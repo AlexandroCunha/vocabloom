@@ -12,7 +12,7 @@ A breach is more than a leak. It also includes losing data, changing it by mista
    - *A bug:* go back to the last good deployment in Vercel. For student mode, remove `STUDENT_MODE` and redeploy.
 3. **Find out** which data, how many people, whether children are affected, and what could happen to them. Ask the provider if it happened there.
 4. **Tell the right people.**
-   - *Vocabloom is the processor (a school's worksheets):* tell the school without undue delay, within the time agreed with it. The school decides about the next steps.
+   - *Vocabloom is the processor (a school's worksheets):* tell the school without undue delay, and within 48 hours of becoming aware of it, also at weekends. The school decides about the next steps.
    - *Vocabloom is the controller:* tell the [Data Protection Commission](https://www.dataprotection.ie) without undue delay and, where feasible, within 72 hours, unless a risk to people is unlikely. If not everything is known yet, send it in parts. Give the reason for any delay.
    - *If the risk to people is high:* also tell them, without undue delay and in plain words.
 5. **Record every breach** in the list below, also when nobody has to be told. Write down the facts, the effects, what was done, and why people were or were not told.

@@ -22,7 +22,7 @@ function shareHtml(canShare) {
     + '<div id="short"></div>'
     + '<p class="lead" style="margin:0">Paste the link into Google Classroom, WhatsApp or anywhere else. Answers stay on each student\'s phone, so there is nothing for you to collect.</p></div>'
     + '<aside class="share-preview" aria-label="What students see"><p class="sub">What students see</p><div class="phone"><div id="pv"></div></div></aside>'
-    + '<div class="nav share-nav"><button class="sec" id="b2">&larr; Edit</button><button class="sec" id="b1">New PDF</button></div></section>';
+    + '<div class="nav share-nav"><button class="sec" id="b2">Edit</button><button class="sec" id="b1">New PDF</button></div></section>';
 }
 
 const shortLinkUrl = id => location.origin + location.pathname + '#w=' + id;

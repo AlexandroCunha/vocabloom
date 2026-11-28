@@ -69,7 +69,7 @@ function reviewHtml(worksheet, cached, personalData) {
     + '<p class="sub">The AI can make mistakes. Check the questions, answers, hints and explanations before you share the link.</p>'
     + '<label class="f">Worksheet title</label><input type="text" data-wf="title" value="' + esc(worksheet.title) + '">'
     + worksheet.sections.map(sectionEditorHtml).join('')
-    + '<div class="nav"><button class="sec" id="b1">&larr; New PDF</button><button id="b3">Continue &rarr;</button></div></section>';
+    + '<div class="nav"><button class="sec" id="b1">New PDF</button><button id="b3">Continue</button></div></section>';
 }
 
 /* ---------- applying edits to the worksheet ---------- */
