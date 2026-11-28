@@ -63,3 +63,13 @@ label.f{display:block;font-weight:600;font-size:13.5px;margin:14px 0 6px;color:v
 .box.qrbig{text-align:center}
 .qrbig .qr{max-width:min(78vw,60vh);max-width:min(78vw,60dvh)}
 .qrlink{word-break:break-all;font-size:14px;color:var(--mute);margin:10px 0 0}
+
+/* The start screen and the plans. */
+.offers{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:8px}
+@media (min-width:640px){.offers{grid-template-columns:repeat(2,1fr)}}
+.offer{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0}
+.offer h3{margin:0 0 4px;font-size:18px}
+.offer .price{margin:0 0 8px;font-size:26px;font-weight:700;color:var(--teal3)}
+.offer ul{margin:0 0 12px;padding-left:18px;color:var(--ink2)}
+.offer button{width:100%}
+.plans h3{margin:18px 0 0;font-size:17px}

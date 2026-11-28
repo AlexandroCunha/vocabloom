@@ -217,7 +217,8 @@ Sizes, fold features and how each rule was checked: [`docs/DEVICES.md`](docs/DEV
 ## Project structure
 
 ```
-api/                   convert.js (POST /api/convert) and share.js (short links)
+api/                   convert.js, share.js (short links), session.js (login), account.js (My plan),
+                       checkout.js and stripe-webhook.js (payments, see docs/PAYMENTS.md)
 lib/                   config, access codes, limits, storage, cache, short links, PDF checks,
                        AI adapter, prompt, output validation, security headers, HTTP helpers
 src/                   frontend source: scripts grouped by responsibility, styles, HTML and service worker templates

@@ -2,14 +2,27 @@
 
 const MAX_PDF_BYTES = 3.1 * 1024 * 1024;
 const LOADING_MESSAGES = ['Reading your PDF...', 'Finding the exercises...', 'Working out the answers...', 'Almost there...'];
-const ACCESS_CODE_KEY = 'vb-code';
+const SESSION_KEY = 'vb-session';
 
-/* The access code is kept for this browser tab only (session storage), never in local storage. */
-function rememberedAccessCode() {
-  try { return sessionStorage.getItem(ACCESS_CODE_KEY) || ''; } catch (error) { return ''; }
+/* The login token is kept for this browser tab only (session storage), never in local storage. The code itself is not kept. */
+function rememberedSession() {
+  try { return sessionStorage.getItem(SESSION_KEY) || ''; } catch (error) { return ''; }
 }
-function rememberAccessCode(code) {
-  try { sessionStorage.setItem(ACCESS_CODE_KEY, code); } catch (error) { /* private mode: nothing to remember */ }
+function rememberSession(token) {
+  try { sessionStorage.setItem(SESSION_KEY, token); } catch (error) { /* private mode: nothing to remember */ }
+}
+function forgetSession() {
+  try { sessionStorage.removeItem(SESSION_KEY); } catch (error) { /* nothing to forget */ }
+}
+
+/* Trades the school access code for a session token. The code is sent once, here, and never kept. */
+async function login(code) {
+  const response = await fetch('/api/session', { method: 'POST', headers: { 'x-access-code': code } });
+  let body = {};
+  try { body = await response.json(); } catch (error) { /* not JSON: generic error below */ }
+  if (!response.ok) throw new Error(body.error || ('Server error (' + response.status + ')'));
+  rememberSession(body.token);
+  return body.token;
 }
 
 /* Wording that fits the device: "Tap" on a phone, "Click" and "drop it here" where there is a mouse (see .touch-only and .mouse-only). */
@@ -25,7 +38,9 @@ function uploadStepHtml() {
     + '<label class="f" for="code">School access code</label><input type="password" id="code" autocomplete="current-password" placeholder="Ask your school admin">'
     + '<div class="err" id="err" role="alert" hidden></div>'
     + '<div class="btns"><button id="go" disabled>Convert to interactive page</button></div>'
-    + '<div class="btns"><button class="ghost" id="demo">Try the demo worksheet</button></div></div></section>';
+    + '<div class="btns"><button class="ghost" id="demo">Try the demo worksheet</button></div>'
+    + (rememberedSession() ? '<div class="btns"><button class="ghost" id="my-plan">My plan</button></div>' : '')
+    + '</div></section>';
 }
 
 function showUploadError(message) {
@@ -69,13 +84,17 @@ function showLoadingOverlay() {
  * Returns { worksheet, cached }. `cached` is true when the server already had a result for this exact PDF.
  * `fresh` asks for a new conversion instead (it uses AI credit again and replaces the saved result).
  */
-async function requestConversion(file, accessCode, fresh) {
+async function requestConversion(file, token, fresh) {
   const pdf = await fileToBase64(file);
   const response = await fetch('/api/convert', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-access-code': accessCode },
+    headers: { 'content-type': 'application/json', 'authorization': 'Bearer ' + token },
     body: JSON.stringify(fresh ? { pdf, fresh: true } : { pdf })
   });
+  if (response.status === 401) {
+    forgetSession();
+    throw new Error('Your session has ended. Please enter the school access code again.');
+  }
   let body = {};
   try { body = await response.json(); } catch (error) { /* not JSON: fall through to the generic error */ }
   if (!response.ok) throw new Error(body.error || ('Server error (' + response.status + ')'));
@@ -86,7 +105,7 @@ async function requestConversion(file, accessCode, fresh) {
 async function convertAgain(session, nav) {
   const hideOverlay = showLoadingOverlay();
   try {
-    const result = await requestConversion(session.file, rememberedAccessCode(), true);
+    const result = await requestConversion(session.file, rememberedSession(), true);
     Object.assign(session, { worksheet: result.worksheet, cached: result.cached, shortLink: null });
     nav.go(2);
   } catch (error) {
@@ -98,7 +117,6 @@ async function convertAgain(session, nav) {
 
 function renderUploadStep(session, nav) {
   $('#stage').innerHTML = uploadStepHtml();
-  $('#code').value = rememberedAccessCode();
 
   function chooseFile(file) {
     $('#err').hidden = true;
@@ -116,11 +134,10 @@ function renderUploadStep(session, nav) {
       showUploadError('Open the Vocabloom website to convert PDFs. This copy was opened as a plain file.');
       return;
     }
-    const code = $('#code').value;
-    rememberAccessCode(code);
     const hideOverlay = showLoadingOverlay();
     try {
-      const result = await requestConversion(session.file, code);
+      if (!rememberedSession()) await login($('#code').value);
+      const result = await requestConversion(session.file, rememberedSession());
       Object.assign(session, { worksheet: result.worksheet, cached: result.cached, shortLink: null });
       nav.go(2);
     } catch (error) {
@@ -160,4 +177,8 @@ function renderUploadStep(session, nav) {
   });
   $('#go').onclick = convert;
   $('#demo').onclick = loadDemo;
+  // Only someone who has logged in has a plan to look at.
+  if (rememberedSession() && $('#my-plan')) {
+    $('#my-plan').onclick = () => renderAccount($('#stage'), () => renderUploadStep(session, nav));
+  }
 }

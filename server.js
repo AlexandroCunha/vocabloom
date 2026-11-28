@@ -32,7 +32,14 @@ loadEnvFile();
 const API_ROUTES = {
   '/api/convert': require('./api/convert.js'),
   '/api/share': require('./api/share.js'),
-  '/api/account': require('./api/account.js')
+  '/api/account': require('./api/account.js'),
+  '/api/session': require('./api/session.js'),
+  '/api/checkout': require('./api/checkout.js')
+};
+
+// Routes in the web-standard form, which receive the exact text of the request.
+const WEB_ROUTES = {
+  '/api/stripe-webhook': require('./api/stripe-webhook.js')
 };
 
 function reply(res, code, text) {
@@ -49,7 +56,17 @@ function resolvePublicFile(urlPath) {
   return file.startsWith(PUBLIC_DIR + path.sep) ? file : null;
 }
 
-function handleApi(handler, req, res) {
+/** Runs a web-standard route, the way Vercel does: only the methods it exports exist. */
+async function handleWeb(route, req, res, body) {
+  if (typeof route[req.method] !== 'function') return reply(res, 405, 'Method not allowed');
+  const response = await route[req.method](new Request('http://localhost' + req.url, { method: req.method, headers: req.headers, body }));
+  res.statusCode = response.status;
+  response.headers.forEach((value, name) => res.setHeader(name, value));
+  res.end(await response.text());
+}
+
+/** Reads the whole request, up to the size limit, and passes its bytes to `run`. */
+function readBody(req, res, run) {
   const chunks = [];
   let size = 0;
   req.on('data', chunk => {
@@ -59,8 +76,14 @@ function handleApi(handler, req, res) {
   });
   req.on('end', () => {
     if (res.writableEnded) return;
-    try { req.body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch (e) { req.body = null; }
-    handler(req, res).catch(err => { console.error(err); reply(res, 500, '{"error":"Server error"}'); });
+    run(Buffer.concat(chunks)).catch(err => { console.error(err); reply(res, 500, '{"error":"Server error"}'); });
+  });
+}
+
+function handleApi(handler, req, res) {
+  readBody(req, res, async body => {
+    try { req.body = JSON.parse(body.toString('utf8') || '{}'); } catch (e) { req.body = null; }
+    await handler(req, res);
   });
 }
 
@@ -81,6 +104,7 @@ if (require.main === module) {
   http.createServer((req, res) => {
     const urlPath = req.url.split('?')[0];
     if (API_ROUTES[urlPath]) return handleApi(API_ROUTES[urlPath], req, res);
+    if (WEB_ROUTES[urlPath]) return readBody(req, res, body => handleWeb(WEB_ROUTES[urlPath], req, res, req.method === 'POST' ? body : undefined));
     handleStatic(req, res, urlPath);
   }).listen(port, () => console.log('Vocabloom running on http://localhost:' + port));
 }

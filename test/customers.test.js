@@ -41,9 +41,20 @@ async function withEnv(vars, run) {
 }
 
 test('the plans and features are the ones the server knows about', () => {
-  assert.deepEqual(Object.keys(PLANS).sort(), ['academy', 'credits', 'school']);
+  assert.deepEqual(Object.keys(PLANS).sort(), ['academy', 'credits', 'credits-200', 'school', 'school-plus', 'student', 'teacher']);
   assert.ok(FEATURES['remove-branding']);
   assert.ok(FEATURES['custom-qr']);
+});
+
+test('teachers get the 7-day trial and renew automatically; students get neither the trial nor sharing', () => {
+  assert.deepEqual(PLANS.teacher.trial, { days: 7, pages: 10 });
+  assert.equal(PLANS.teacher.autoRenew, true);
+  assert.equal(PLANS.teacher.conversionsPerPeriod, 30);
+  assert.ok(PLANS.teacher.features.includes('share-link'));
+  assert.equal(PLANS.student.trial, null);
+  assert.equal(PLANS.student.conversionsPerDay, 1);
+  assert.equal(PLANS.student.buyer, 'school-or-guardian', 'a minor never buys alone');
+  assert.ok(!PLANS.student.features.includes('share-link'), 'students cannot share the page');
   assert.ok(!Object.prototype.hasOwnProperty.call(PLANS, 'constructor'));
 });
 
@@ -136,7 +147,7 @@ test('GET /api/account tells a customer their plan, and refuses a wrong or expir
 test('GET /api/account refuses other methods', async () => {
   const handler = createHandler({ store: createMemoryBackend(clock(0)), now: clock(0) });
   const res = fakeResponse();
-  await handler({ method: 'POST', headers: {}, socket: { remoteAddress: '10.0.0.5' } }, res);
+  await handler({ method: 'PUT', headers: {}, socket: { remoteAddress: '10.0.0.5' } }, res);
   assert.equal(res.statusCode, 405);
 });
 

@@ -12,7 +12,9 @@ Vocabloom works with or without an optional shared database (Upstash Redis). The
 | Converted worksheet (exercises as text, never the PDF) | **Database** (or, without one, the memory of a running server instance), under a fingerprint (SHA-256) of the PDF | `CACHE_TTL_DAYS` (7 by default), so converting the same PDF again is free. Can be switched off with `0` |
 | Short link and QR code | **Database**, only when a teacher presses "Create short link and QR code" | `SHARE_TTL_DAYS` (90 by default), then deleted |
 | Usage counters (requests, wrong codes, conversions per day) | **Database** or the server's memory. Labelled with a keyed hash of the visitor's IP address, never the address, and for daily counts with the teacher's name (for example `anna`) | At most two days |
-| School access codes | Set by the school as server settings. Each teacher types theirs; it is sent with each request | In the server's settings; in the teacher's browser tab only (session storage) |
+| School access codes | Set by the school as server settings. A teacher types their code once, to log in | In the server's settings. The code itself is never saved in the browser |
+| Login token | The teacher's browser tab (session storage), sent with each request. The server keeps only its SHA-256 hash | 14 days, or until the teacher logs out. Deleted from the server at logout. Never in cookies |
+| Customer record (paid plans) | **Database** only: plan, features, validity and credits, under a SHA-256 hash of the customer's code. No name or e-mail is stored | Until the validity ends, plus 30 days |
 | Worksheet (exercises) in a normal share link | Inside the link itself, after the `#` | Lives in the link. Browsers do not send that part to a server |
 | Student name (optional) and answers | Student's own browser (local storage) | Only on the student's device. Never sent to a server |
 | Review deck | Student's own browser, **only if the student chooses "Save to my review deck"** | Until the student deletes it. Never sent to a server |
@@ -21,7 +23,7 @@ Vocabloom works with or without an optional shared database (Upstash Redis). The
 | Read-aloud | The phone's or browser's voices | See "Read-aloud" below |
 | Request logs (IP address, time) | Hosting provider | According to the host's policy |
 
-There are **no accounts, no cookies, no analytics, no advertising and no third-party scripts or fonts.** The database never receives a student's name, answers, score, review deck or reading history.
+There are **no user accounts with personal details, no cookies, no analytics, no advertising and no third-party scripts or fonts.** Teachers and paid customers log in with a code; the server keeps only a hash of it, plus the plan and its validity. The database never receives a student's name, answers, score, review deck or reading history.
 
 ### Read-aloud
 
@@ -32,6 +34,7 @@ The listen buttons use the voices built into the student's phone or browser, and
 - **Controller:** the school using Vocabloom (decides why and how data is used).
 - **Processors:** the AI provider (receives PDFs), the hosting provider (receives request logs) and, if the database is switched on, the storage provider (keeps cached worksheets, short links and counters). Each needs a **data processing agreement** (Art. 28).
 - If you run Vocabloom for several schools, you may be a processor for them. Agree this in writing.
+- **Payment provider (Stripe) and e-mail provider (Resend):** each needs a processing agreement before it is connected. Resend sends the access codes, so confirm where it processes the data, and the transfer safeguards if it is outside the EEA.
 
 ## 3. Checklist before using it with students
 
@@ -55,7 +58,7 @@ The listen buttons use the voices built into the student's phone or browser, and
 A DPIA (Art. 35) is required when processing is likely to be high risk. Vocabloom is low risk by design: no profiling, no automated decisions, nothing stored about students on a server, and only teaching material is processed. Still, **children** are a vulnerable group and **AI** is involved, so many schools will want a short DPIA anyway. Points to cover:
 
 1. Description: PDFs go to an AI service; worksheets may be cached or stored for short links; students answer in their own browser, which may keep a review deck.
-2. Necessity and proportionality: data minimisation is built in (no accounts, the server learns nothing about students, every stored item expires, the review deck is the student's choice).
+2. Necessity and proportionality: data minimisation is built in (no personal accounts, the server learns nothing about students, every stored item expires, the review deck is the student's choice).
 3. Risks: a teacher uploads personal data by mistake (it could then sit in the cache for its retention period); AI provider retention; a leaked access code; wrong AI answers shown to students; a shared computer keeping a student's answers and review deck.
 4. Measures: guidance to teachers, agreements with providers, the teacher review step, per-teacher codes, limits and daily budgets, security headers, EU region, expiry on everything stored, a "clear everything" button for students.
 5. Residual risk and sign-off by the data protection officer.
@@ -75,7 +78,7 @@ A DPIA (Art. 35) is required when processing is likely to be high risk. Vocabloo
 
 ## 6. Children
 
-Students may be minors. Vocabloom collects no email, account or identifier, and the optional name, the answers and the review deck never leave the device. The school stays responsible for how the link is shared and for informing students and guardians. Keep this in mind if a future version adds accounts or stores results: that changes the risk and needs a new assessment, including child-friendly privacy information.
+Students may be minors. Students have no account, and Vocabloom asks them for no e-mail or identifier. The optional name, the answers and the review deck never leave the device. The school stays responsible for how the link is shared and for informing students and guardians. Keep this in mind if a future version adds accounts or stores results: that changes the risk and needs a new assessment, including child-friendly privacy information.
 
 The review deck (spaced repetition) is only a study aid on the student's own phone. It is not used to rank, grade or report on students, and nothing about it is visible to the teacher or the school.
 
@@ -90,6 +93,31 @@ The review deck (spaced repetition) is only a study aid on the student's own pho
 - **GDPR Art. 32** asks for appropriate technical measures: see `docs/ARCHITECTURE.md` (security design) and `SECURITY.md`.
 - **NIS2 / Cyber Resilience Act:** a small school tool is unlikely to be in scope on its own, but the practices here (no dependencies, tests in CI, a vulnerability reporting route, `security.txt`) are in line with them.
 - **Breaches:** if personal data is ever exposed, the controller must assess it and, where required, notify the supervisory authority within 72 hours (in Ireland, the Data Protection Commission). Write down who decides this before you need it.
+
+## 8b. Planned: student uploads (not built yet)
+
+Students uploading their own PDFs would send personal data to the server, which the rest of this guide rules out. Before building it, all of the following must be in place. A notice telling students not to upload personal data is not enough on its own, because the GDPR sets roles by facts, not by disclaimers.
+
+- **Controller and agreement:** the school decides why and how the upload is used, and signs a processing agreement with Vocabloom (Art. 28) before any student uploads.
+- **Children:** check the age of digital consent in the country (Art. 8; between 13 and 16 by member state). The school's lawful basis (usually public task, Art. 6(1)(e)) should cover this, not the student's own consent. Confirm with an adviser.
+- **Minimisation and security by design:** keep the PDF in memory only, remove document metadata (author, software, dates) before the AI call, delete it right after conversion, and limit uploads per class (Arts. 5, 25 and 32).
+- **Special categories:** if a PDF contains health, religion or other special-category data, the upload must not be accepted (Art. 9).
+- **DPIA:** complete it before launch (Art. 35).
+- **Information:** a plain-language notice for students and families (Arts. 12 to 14).
+
+## 8c. Ireland and the European Union (draft, to be checked by an adviser)
+
+- **Ireland:** GDPR and the Data Protection Act 2018. The supervisory authority is the Data Protection Commission, which leads on cross-border processing in the EU (Article 56 GDPR). The age for a child&rsquo;s own consent to an online service is 16 (section 31). Consumer contracts are governed by the Consumer Rights Act 2022. Electronic communications and device storage: S.I. 336 of 2011.
+- **EU Digital Fairness Act:** proposed by the Commission on 11 November 2026 (COM(2026) 1100). It is not law yet. It would require a termination button and reminders before a free trial turns into a paid plan. Watch its progress.
+- **Withdrawal button:** Directive (EU) 2023/2673 requires a withdrawal function for online contracts from 19 June 2026. The account must have one.
+- **Operator status:** a sole trader resident in Ireland, trading as Vocabloom. The Data Protection Commission is the lead authority. Before taking payment, register as self-employed with Revenue and register the business name with the CRO. The full checklist is in `docs/legal/sole-trader-ireland.md`.
+- **Service area:** the service is not offered to customers in the United Kingdom at present.
+- **VAT:** [confirm with an accountant]. An Irish seller of digital services to consumers in other EU countries normally registers for the EU One-Stop Shop through Revenue and charges the VAT of the customer&rsquo;s country.
+
+### Parked: United Kingdom (not in scope now)
+
+- The service is not offered to UK customers. When payments go live, the checkout should block UK billing addresses, and the privacy notice and terms must stay in line with that.
+- If UK customers are ever targeted, these apply: UK GDPR and the Data Protection Act 2018, the ICO, the age of consent of 13 (section 9, to be confirmed), a UK representative (Article 27 UK GDPR), UK VAT rules for overseas digital sellers, UK transfer safeguards (the International Data Transfer Agreement or the Addendum), the UK subscription rules of the Digital Markets, Competition and Consumers Act 2024 (expected 2027; check the official date on legislation.gov.uk), and PECR 2003.
 
 ## 9. Accessibility
 
