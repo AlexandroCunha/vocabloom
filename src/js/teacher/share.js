@@ -50,12 +50,16 @@ async function shortLinksAvailable() {
 }
 
 /** Asks the server to keep the worksheet and returns { id, days }. */
-async function requestShortLink(worksheet, accessCode) {
+async function requestShortLink(worksheet, token) {
   const response = await fetch('/api/share', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-access-code': accessCode },
+    headers: { 'content-type': 'application/json', 'authorization': 'Bearer ' + token },
     body: '{"worksheet":' + slimJSON(worksheet) + '}'
   });
+  if (response.status === 401) {
+    forgetSession();
+    throw new Error('Your session has ended. Please enter the school access code again.');
+  }
   let body = {};
   try { body = await response.json(); } catch (error) { /* not JSON: fall through to the generic error */ }
   if (!response.ok) throw new Error(body.error || ('Server error (' + response.status + ')'));
@@ -99,7 +103,7 @@ function downloadQrPng(matrix, name) {
 function setUpShortLink(session, box) {
   const worksheet = session.worksheet;
   const worksheetKey = hash(slimJSON(worksheet));
-  const needsCode = !rememberedAccessCode();
+  const needsCode = !rememberedSession();
   box.innerHTML = shortLinkHtml(needsCode);
 
   function showResult(result) {
@@ -117,11 +121,11 @@ function setUpShortLink(session, box) {
   async function create() {
     $('#serr').hidden = true;
     const typed = needsCode ? $('#scode').value : '';
-    if (typed) rememberAccessCode(typed);
     const button = $('#mk');
     button.disabled = true;
     try {
-      const result = await requestShortLink(worksheet, rememberedAccessCode());
+      if (!rememberedSession()) await login(typed);
+      const result = await requestShortLink(worksheet, rememberedSession());
       session.shortLink = { key: worksheetKey, id: result.id, days: result.days };
       showResult(session.shortLink);
       button.textContent = 'Create a new short link';

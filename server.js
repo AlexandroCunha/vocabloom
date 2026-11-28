@@ -32,7 +32,8 @@ loadEnvFile();
 const API_ROUTES = {
   '/api/convert': require('./api/convert.js'),
   '/api/share': require('./api/share.js'),
-  '/api/account': require('./api/account.js')
+  '/api/account': require('./api/account.js'),
+  '/api/session': require('./api/session.js')
 };
 
 function reply(res, code, text) {
