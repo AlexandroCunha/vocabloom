@@ -31,6 +31,14 @@ test('nothing can be sold while a legal page has a gap, a draft note, or no addr
   else LEGAL_PAGES.forEach(name => says(name, OPERATOR.address));
 });
 
+test('the functions that read the legal pages have them when they run on Vercel', () => {
+  const { functions } = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
+  for (const name of ['api/checkout.js', 'api/stripe-webhook.js']) {
+    const included = functions[name].includeFiles;
+    LEGAL_PAGES.forEach(page => assert.ok(included.startsWith('public/{') && included.includes(page.replace('.html', '')), name + ': ' + page));
+  }
+});
+
 test('Article 11a: the words of the buttons, how to withdraw, and the model form are in the terms', () => {
   says('terms.html', BUTTONS.withdraw, BUTTONS.confirmWithdrawal, 'You do not need to log in', 'with the date and the time', '14 days',
     'Model withdrawal form', 'hereby give notice', 'Delete as appropriate', 'in proportion to what we provided', 'at the latest 14 days after the day you told us');

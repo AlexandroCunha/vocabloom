@@ -7,6 +7,7 @@
  *   node scripts/admin.js show         --order cs_live_...       everything stored about a customer, as JSON
  *   node scripts/admin.js resend-code  --order cs_live_...       sends the code again
  *   node scripts/admin.js replace-code --order cs_live_... --yes stops the code and sends a new one
+ *   node scripts/admin.js end-contract --order cs_live_... --yes ends only this purchase, and shows what was used
  *   node scripts/admin.js feature      --order cs_live_... --add branding-setup   (or --remove)
  *   node scripts/admin.js branding     --order cs_live_... --name "My School" --colour "#123456"
  *   node scripts/admin.js delete       --order cs_live_... --yes deletes a customer, their codes and counters
@@ -27,8 +28,8 @@ const { findLegalGaps } = require('../lib/legal');
 const { FEATURES, PLANS } = require('../lib/plans');
 const { cleanName, cleanColour } = require('../lib/branding');
 const { deleteCustomer, getCustomer, liveContracts, updateCustomer, KEY_PREFIX } = require('../lib/customers');
-const { KEY_PREFIX: QUOTA_PREFIX } = require('../lib/quota');
-const { ORDER_PREFIX, canSell, ownerEmail, replaceCode, resendCode } = require('../lib/payments');
+const { KEY_PREFIX: QUOTA_PREFIX, usageOf } = require('../lib/quota');
+const { ORDER_PREFIX, canSell, endContract, ownerEmail, replaceCode, resendCode } = require('../lib/payments');
 const { sendEmail } = require('../lib/email');
 
 /** What a backup holds: customers, their links and their balances. Worksheets, logins and limits are left out. */
@@ -101,6 +102,18 @@ const COMMANDS = {
     need(options, 'order', 'yes');
     await replaceCode(await findKey(store, options.order), deps);
     print('The old code has stopped. The new one was sent to the e-mail address of the first order.');
+  },
+
+  async 'end-contract'({ store, options, now, print, deps }) {
+    need(options, 'order', 'yes');
+    const key = await findKey(store, options.order);
+    const customer = await getCustomer(store, key);
+    const contract = customer && customer.contracts.find(item => item.id === options.order);
+    if (!contract || contract.endedAt) throw new Error('this purchase has already ended, or it is not an order number');
+    const { used, limit, unit } = await usageOf(store, key, contract, now);
+    await endContract({ key, contract }, 'ended-by-operator', deps);
+    print('Ended. Used: ' + used + ' of ' + limit + ' ' + unit + '. Share that was not used: ' + Math.round((limit ? (limit - used) / limit : 1) * 100) + '%');
+    print('Other plans of this customer are not changed. Now pay the refund that is due, and write to the customer.');
   },
 
   async feature({ store, options, now, print }) {

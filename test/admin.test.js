@@ -52,6 +52,20 @@ test('a data request: everything stored can be shown and then deleted, and a rep
   assert.equal(await opens(shop, code), false);
 });
 
+test('one purchase can be ended without touching the others, and the share to refund is shown', async () => {
+  const shop = createShop();
+  const teacher = await shop.buy('teacher');
+  const pack = await shop.buy('credits', { customer: teacher.key.slice('vb:customer:'.length) });
+  const { makePdf } = require('../scripts/fake-pdf');
+  await shop.call('convert', { code: teacher.code, body: { pdf: makePdf().toString('base64') } });
+  await assert.rejects(admin(shop, ['end-contract', '--order', teacher.session.id]), /--yes/);
+  assert.match(await admin(shop, ['end-contract', '--order', teacher.session.id, '--yes']), /Used: 1 of 30 conversions\. Share that was not used: 97%/);
+  assert.equal(shop.state.subscriptions[teacher.session.subscription].status, 'canceled');
+  const { account } = (await shop.call('account', { method: 'GET', code: teacher.code })).json;
+  assert.deepEqual(account.contracts.map(item => item.id), [pack.session.id]);
+  await assert.rejects(admin(shop, ['end-contract', '--order', teacher.session.id, '--yes']), /already ended/);
+});
+
 test('a customer who would still be charged is not deleted', async () => {
   const shop = createShop();
   const { session } = await shop.buy('teacher');

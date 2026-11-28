@@ -21,17 +21,17 @@
 ## 3. Data protection (GDPR)
 
 11. **No registration with the Data Protection Commission** is needed in Ireland. You must still comply with the GDPR.
-12. **Record of processing (Article 30).** Required here, because the processing is regular. The privacy notice and the compliance guide (`docs/COMPLIANCE.md`, section 5) are the starting point.
-13. **Processing agreement with each school (Article 28).** When a school uses Vocabloom with its students, you process data on its behalf. Write the agreement before the first school signs up. A template is the next document to prepare.
+12. **Record of processing (Article 30).** Required here, because the processing is regular. The draft is `docs/legal/records-of-processing.md`.
+13. **Processing agreement with each school (Article 28).** When a school uses Vocabloom with its students, you process data on its behalf. The draft is `public/school-agreement.html`. Have it reviewed before the first school signs up.
 14. **Agreements with each provider.** Anthropic, Vercel, Upstash, the payment provider and the e-mail provider each need their standard data processing agreement signed.
-15. **DPIA (Article 35).** Required before the student upload is built, because children and AI are involved (see `docs/COMPLIANCE.md`, section 8b).
+15. **DPIA (Article 35).** Needed before student mode opens, because children and AI are involved. The draft is `docs/legal/dpia-student-mode.md`.
 16. **Data protection officer.** Usually not required for a business of this size. Confirm.
-17. **Breaches.** Notify the Data Protection Commission within 72 hours when a breach is likely to risk people&rsquo;s rights. Write down who decides and how this is done before it happens.
+17. **Breaches.** Notify the Data Protection Commission within 72 hours when a breach is likely to risk people&rsquo;s rights. Complete the plan in `docs/legal/breach-plan.md` before you need it.
 
 ## 4. Consumer rules
 
-18. **Terms and privacy notice** published with your name, your address in Ireland and your trading name (see `public/terms.html` and `public/privacy.html`). The address published is your home address. Anyone who visits the site can read it, and the CRO register shows the address you give when you register the business name. If you would rather not publish your home, use a business address, such as a registered office or virtual office in Ireland, before the texts go live.
-19. **Withdrawal button** on the account, which online contracts must have from 19 June 2026 (Directive (EU) 2023/2673).
+18. **Terms and privacy notice** published (`docs/legal/review-questions.md` has the questions for the review) with your name, your address in Ireland and your trading name (see `public/terms.html` and `public/privacy.html`). The address published is your home address. Anyone who visits the site can read it, and the CRO register shows the address you give when you register the business name. If you would rather not publish your home, use a business address, such as a registered office or virtual office in Ireland, before the texts go live.
+19. **Withdrawal function** for online contracts, which Member States must require from 19 June 2026 (Directive (EU) 2023/2673). It is built. See `docs/legal/legal-basis.md`.
 20. **Automatic renewal and cancellation.** The renewal terms and the cancel button must be clear before the customer pays (see section 7 of the terms).
 21. **Complaints.** Consumers may complain to the Competition and Consumer Protection Commission (ccpc.ie). Show your contact details on the site.
 

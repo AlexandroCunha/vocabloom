@@ -5,6 +5,13 @@
   "functions": {
     "api/convert.js": {
       "maxDuration": 60
+    },
+    "api/checkout.js": {
+      "includeFiles": "public/{terms,privacy,school-agreement,student-privacy}.html"
+    },
+    "api/stripe-webhook.js": {
+      "maxDuration": 30,
+      "includeFiles": "public/{terms,privacy,school-agreement,student-privacy}.html"
     }
   },
   "headers": [

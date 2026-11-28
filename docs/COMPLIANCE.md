@@ -8,13 +8,20 @@ Vocabloom works with or without an optional shared database (Upstash Redis). The
 
 | Data | Where it goes | Kept? |
 |---|---|---|
-| Teacher's PDF worksheet | Browser → Vocabloom server → AI provider | Not stored by Vocabloom. Handled by the AI provider under its own terms |
-| Converted worksheet (exercises as text, never the PDF) | **Database** (or, without one, the memory of a running server instance), under a fingerprint (SHA-256) of the PDF | `CACHE_TTL_DAYS` (7 by default), so converting the same PDF again is free. Can be switched off with `0` |
+| A PDF worksheet | Browser → Vocabloom server, which makes a clean copy in memory (no properties, attachments, scripts, comment authors, old versions or photo details) → AI provider | Not stored by Vocabloom. Handled by the AI provider under its own terms |
+| Converted worksheet (exercises as text, never the PDF) | **Database** (or, without one, the memory of a running server instance), under a fingerprint (SHA-256) of the clean copy | `CACHE_TTL_DAYS` (7 by default). Not kept if the AI reports personal data. Can be switched off with `0` |
 | Short link and QR code | **Database**, only when a teacher presses "Create short link and QR code" | `SHARE_TTL_DAYS` (90 by default), then deleted |
-| Usage counters (requests, wrong codes, conversions per day) | **Database** or the server's memory. Labelled with a keyed hash of the visitor's IP address, never the address, and for daily counts with the teacher's name (for example `anna`) | At most two days |
+| Usage counters (requests, wrong codes, conversions per day) | **Database** or the server's memory. Labelled with a keyed hash of an IP or e-mail address, a short label of the code, or the teacher's name (for example `anna`) | At most two days |
 | School access codes | Set by the school as server settings. A teacher types their code once, to log in | In the server's settings. The code itself is never saved in the browser |
 | Login token | The teacher's browser tab (session storage), sent with each request. The server keeps only its SHA-256 hash | 14 days, or until the teacher logs out. Deleted from the server at logout. Never in cookies |
-| Customer record (paid plans) | **Database** only: plan, features, validity and credits, under a SHA-256 hash of the customer's code. No name or e-mail is stored | Until the validity ends, plus 30 days |
+| Customer account (paid plans) | **Database** only, under a SHA-256 hash of a code: contracts with their dates, order and subscription numbers, extra features, branding, and the labels and hashes of team codes. No name or e-mail address, but the order numbers lead to them in Stripe | Until the last plan ends, plus about 30 days |
+| Balances of paid plans | **Database** | 3, 70 or 800 days, depending on the balance |
+| Links between Stripe and an account | **Database** | Order: at least 90 days, and as long as the account. Subscription: 400 days after the last paid renewal |
+| Free trial: keyed hashes of the e-mail address and of Stripe's identifier for the card | **Database** | 2 years |
+| Names, e-mail and billing addresses, payments, and what the buyer confirmed | Stripe. The server uses the e-mail address to send messages and the billing country to check the order, and stores neither | As tax law requires |
+| E-mails with codes, confirmations and declarations | Resend, the recipient and the operator's mailbox | See the privacy notice |
+| Backups of accounts, links and balances | An encrypted device of the operator | At most 30 days |
+| The last sheet from student mode | The student's own browser | Until the student clears it |
 | Worksheet (exercises) in a normal share link | Inside the link itself, after the `#` | Lives in the link. Browsers do not send that part to a server |
 | Student name (optional) and answers | Student's own browser (local storage) | Only on the student's device. Never sent to a server |
 | Review deck | Student's own browser, **only if the student chooses "Save to my review deck"** | Until the student deletes it. Never sent to a server |
@@ -23,7 +30,7 @@ Vocabloom works with or without an optional shared database (Upstash Redis). The
 | Read-aloud | The phone's or browser's voices | See "Read-aloud" below |
 | Request logs (IP address, time) | Hosting provider | According to the host's policy |
 
-There are **no user accounts with personal details, no cookies, no analytics, no advertising and no third-party scripts or fonts.** Teachers and paid customers log in with a code; the server keeps only a hash of it, plus the plan and its validity. The database never receives a student's name, answers, score, review deck or reading history.
+There are **no student accounts with personal details, no cookies, no analytics, no advertising and no third-party scripts or fonts.** Teachers and customers log in with a code. The server keeps only a hash of a customer's code. Codes in `ACCESS_CODES` are server settings. The database never receives a student's answers, score, review deck or reading history.
 
 ### Read-aloud
 
@@ -31,10 +38,10 @@ The listen buttons use the voices built into the student's phone or browser, and
 
 ## 2. Roles under the GDPR
 
-- **Controller:** the school using Vocabloom (decides why and how data is used).
+- **Controller:** the school, for its worksheets and students. The operator, for orders, accounts and security, for individual customers, and for student plans bought by a parent or guardian.
 - **Processors:** the AI provider (receives PDFs), the hosting provider (receives request logs) and, if the database is switched on, the storage provider (keeps cached worksheets, short links and counters). Each needs a **data processing agreement** (Art. 28).
-- If you run Vocabloom for several schools, you may be a processor for them. Agree this in writing.
-- **Payment provider (Stripe) and e-mail provider (Resend):** each needs a processing agreement before it is connected. Resend sends the access codes, so confirm where it processes the data, and the transfer safeguards if it is outside the EEA.
+- **Schools and other organisations** accept [`school-agreement.html`](../public/school-agreement.html) (Article 28) when they order. The [record of processing](legal/records-of-processing.md) covers both roles.
+- **Payment provider (Stripe) and e-mail provider (Resend):** each needs an agreement, confirmed roles, and transfer safeguards before sales open. The operator's mailbox needs the same check, because it receives declarations and questions.
 
 ## 3. Checklist before using it with students
 
@@ -84,41 +91,33 @@ The review deck (spaced repetition) is only a study aid on the student's own pho
 
 ## 7. Artificial intelligence (EU AI Act)
 
-- **Transparency:** teachers are told the AI can make mistakes and must review the exercises. Student pages say that hints and explanations may be written with the help of AI.
+- **Transparency:** teachers are told the AI can make mistakes and must review the exercises. Student pages say that hints and explanations may be written with the help of AI, and new worksheets have a machine-readable note. A reviewer must check Article 50, **also for its date of 2 December 2026** (see [`legal/review-questions.md`](legal/review-questions.md)).
 - **Risk level:** Vocabloom gives practice feedback only. It does not decide admission, assessment results or progression, and it does not monitor students. The review deck schedules practice questions on the device; it does not evaluate the student. If a future version used scores to grade or evaluate students, re-check the AI Act's rules for education systems.
-- **Human oversight:** the review step exists so that a teacher approves the content before students see it. A worksheet converted earlier is shown again as such, with a **Convert again** button.
+- **Human oversight:** the review step exists so that a teacher approves the content before students see it. **Student mode has no such step**, so its impact assessment must cover this. A worksheet converted earlier is shown again as such, with a **Convert again** button.
 
 ## 8. Security law notes
 
 - **GDPR Art. 32** asks for appropriate technical measures: see `docs/ARCHITECTURE.md` (security design) and `SECURITY.md`.
 - **NIS2 / Cyber Resilience Act:** a small school tool is unlikely to be in scope on its own, but the practices here (no dependencies, tests in CI, a vulnerability reporting route, `security.txt`) are in line with them.
-- **Breaches:** if personal data is ever exposed, the controller must assess it and, where required, notify the supervisory authority within 72 hours (in Ireland, the Data Protection Commission). Write down who decides this before you need it.
+- **Breaches:** if personal data is ever exposed, the controller must assess it and, where required, notify the supervisory authority within 72 hours (in Ireland, the Data Protection Commission). Use the [breach plan](legal/breach-plan.md).
 
-## 8b. Planned: student uploads (not built yet)
+## 8b. Student mode (built, but closed)
 
-Students uploading their own PDFs would send personal data to the server, which the rest of this guide rules out. Before building it, all of the following must be in place. A notice telling students not to upload personal data is not enough on its own, because the GDPR sets roles by facts, not by disclaimers.
-
-- **Controller and agreement:** the school decides why and how the upload is used, and signs a processing agreement with Vocabloom (Art. 28) before any student uploads.
-- **Children:** check the age of digital consent in the country (Art. 8; between 13 and 16 by member state). The school's lawful basis (usually public task, Art. 6(1)(e)) should cover this, not the student's own consent. Confirm with an adviser.
-- **Minimisation and security by design:** keep the PDF in memory only, remove document metadata (author, software, dates) before the AI call, delete it right after conversion, and limit uploads per class (Arts. 5, 25 and 32).
-- **Special categories:** if a PDF contains health, religion or other special-category data, the upload must not be accepted (Art. 9).
-- **DPIA:** complete it before launch (Art. 35).
-- **Information:** a plain-language notice for students and families (Arts. 12 to 14).
+Students can send their own PDF only with `STUDENT_MODE=1`. It stays closed until every condition in [`legal/student-mode.md`](legal/student-mode.md) is met, including the [impact assessment](legal/dpia-student-mode.md). A notice that tells students not to upload personal data is not enough on its own, because the GDPR looks at what really happens.
 
 ## 8c. Ireland and the European Union (draft, to be checked by an adviser)
 
 - **Ireland:** GDPR and the Data Protection Act 2018. The supervisory authority is the Data Protection Commission, which leads on cross-border processing in the EU (Article 56 GDPR). The age for a child&rsquo;s own consent to an online service is 16 (section 31). Consumer contracts are governed by the Consumer Rights Act 2022. Electronic communications and device storage: S.I. 336 of 2011.
-- **EU Digital Fairness Act:** proposed by the Commission on 11 November 2026 (COM(2026) 1100). It is not law yet. It would require a termination button and reminders before a free trial turns into a paid plan. Watch its progress.
-- **Withdrawal button:** Directive (EU) 2023/2673 requires a withdrawal function for online contracts from 19 June 2026. The account must have one.
+- **EU Digital Fairness Act:** proposed by the Commission on 11 November 2026 (COM(2026) 1100). It is not law yet. It would require a termination button and reminders before a free trial turns into a paid plan. Vocabloom has both. Watch its progress.
+- **Withdrawal and orders:** [`legal/legal-basis.md`](legal/legal-basis.md) shows how Article 11a and the other rules of Directive 2011/83/EU are followed, and what still needs a review.
 - **Operator status:** a sole trader resident in Ireland, trading as Vocabloom. The Data Protection Commission is the lead authority. Before taking payment, register as self-employed with Revenue and register the business name with the CRO. The full checklist is in `docs/legal/sole-trader-ireland.md`.
-- **Service area:** the service is not offered to customers in the United Kingdom at present.
+- **Service area:** the European Union only.
 - **VAT:** [confirm with an accountant]. An Irish seller of digital services to consumers in other EU countries normally registers for the EU One-Stop Shop through Revenue and charges the VAT of the customer&rsquo;s country.
 
-### Parked: United Kingdom (not in scope now)
+### Other countries
 
-- The service is not offered to UK customers. When payments go live, the checkout should block UK billing addresses, and the privacy notice and terms must stay in line with that.
-- If UK customers are ever targeted, these apply: UK GDPR and the Data Protection Act 2018, the ICO, the age of consent of 13 (section 9, to be confirmed), a UK representative (Article 27 UK GDPR), UK VAT rules for overseas digital sellers, UK transfer safeguards (the International Data Transfer Agreement or the Addendum), the UK subscription rules of the Digital Markets, Competition and Consumers Act 2024 (expected 2027; check the official date on legislation.gov.uk), and PECR 2003.
+Vocabloom is sold in the European Union only. The order page offers only EU countries. Stripe's page cannot limit the billing country, so an order from outside the EU is closed after the payment and must be refunded. Selling in the United Kingdom or elsewhere would need its own legal review first.
 
 ## 9. Accessibility
 
-The interface uses labelled fields, live regions for feedback and large tap targets. The listen buttons have text labels for screen readers, and the tappable words in a word bank can be reached and used with a keyboard. Public bodies and many education services are expected to meet accessibility standards (WCAG 2.1 AA is the usual target). Test with a screen reader and keyboard before wide use.
+The interface uses labelled fields, live regions for feedback and large tap targets. The listen buttons have text labels for screen readers, and the tappable words in a word bank can be reached and used with a keyboard. Public bodies and many education services are expected to meet accessibility standards (WCAG 2.1 AA is the usual target). The order, withdrawal and account pages move the focus to their heading, and errors are announced. A full test with a screen reader and against WCAG 2.1 AA has not been done. A reviewer must check whether the European Accessibility Act applies.

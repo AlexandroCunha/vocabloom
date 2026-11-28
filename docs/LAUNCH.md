@@ -1,0 +1,108 @@
+# Launch list
+
+The 53 points of the review of 28 November 2026, in the same order.
+
+- **Done:** built, and covered by automated tests where possible. Stripe, Resend and the AI were replaced by fake services. **No real or test-mode payment has been made yet.**
+- **Draft:** written, but it needs your facts or a review.
+- **You:** only you can do it.
+
+Nothing can be sold yet. `node scripts/admin.js check` lists the settings and the gaps in the legal pages.
+
+## 1. Errors
+
+| # | Point | Status |
+|---|---|---|
+| 1 | Access could come back after a withdrawal | **Done.** Changes run one at a time, under a lock. An ended contract stays ended |
+| 2 | Withdrawal refused on the 14th day | **Done.** Accepted until the end of the 19th day. The legal period is still 14 days |
+| 3 | No time in the confirmation of a withdrawal | **Done.** It has the content, the date and the time |
+| 4 | Privacy notice did not match the app | **Done.** Rewritten. Tests check its main facts |
+| 5 | Wrong text about lost codes | **Done.** Lost codes can be sent again |
+| 6 | README said that `main` is protected | **No change needed.** The review was wrong: the ruleset "Protect main" is active |
+
+## 2. Promises
+
+| # | Point | Status |
+|---|---|---|
+| 7 | Reminder before a renewal | **Done.** You: choose the number of days in Stripe |
+| 8 | Request to start early, and loss of the right to withdraw | **Done.** A separate empty box, recorded and repeated in the e-mail |
+| 9 | Withdraw or terminate without a code | **Done.** A public form, linked from the first page |
+| 10 | Share to refund | **Done.** In the notice and in `end-contract`. A person pays the refund |
+| 11 | EU only | **Done**, with one limit: an order from outside the EU is closed after the payment, and must be refunded |
+| 12 | Number of teachers in a school plan | **Done.** A code for each person, up to the limit of the plan |
+| 13 | Short links by plan, and none for students | **Done.** The server checks it. Every plan except the student plan has them |
+| 14 | Data processing agreement for schools | **Draft** (`public/school-agreement.html`), accepted when ordering. Needs a review |
+| 15 | Tell customers about changes | **Done** (`notify`). Refunds for the unused part are paid by hand |
+| 16 | Age and acceptance of the terms | **Done.** An empty box. The age is declared, not verified |
+| 17 | Log out | **Done** |
+| 18 | Data access and deletion | **Done** (`show`, `delete`). Stripe, Resend, mailbox and backups by hand |
+| 19 | Marking of AI content | **Draft.** Visible and machine-readable. **Ask now if Article 50 applies: the date may be 2 December 2026** |
+
+## 3. Functions needed to sell
+
+| # | Point | Status |
+|---|---|---|
+| 20 | Pages in each conversion | **Done.** One conversion for every 2 pages, up to 20 pages. Longer PDFs need a confirmation |
+| 21 | Balance in My plan | **Done** |
+| 22 | Lost and leaked codes | **Done** |
+| 23 | More purchases in one account | **Done.** Balances stay separate. To change between school plans, customers write to you |
+| 24 | Change the card, see invoices | **Done.** You: create the portal link in Stripe |
+| 25 | Refunds and disputes made in Stripe | **Done.** Partial refunds change nothing |
+| 26 | Receipts and invoices | **Done** for school invoices, with the fee in the margins. You: switch on receipts in Stripe |
+| 27 | Limits shared by a whole school | **Done.** Counted for each person. Typing mistakes cannot block customers |
+| 28 | Daily limit shared by everyone | **Done.** Separate limits for teachers and customers, with an alert |
+| 29 | Backup | **Done** (`backup`, `restore`). You: run it every week and test a restore. **It is not automatic** |
+| 30 | Alert when an order fails | **Done** |
+| 31 | `MOCK=1` in production | **Done.** It has no effect there |
+| 32 | Architecture and security documents | **Done.** The two diagrams show only the conversion |
+| 33 | Complete test | **Partly done.** The main screens were tried in a browser at phone size, with fake services. You, with help: test mode, the webhook on Vercel, a real iPhone and a screen reader. `PAYMENTS.md` has the steps |
+
+## 4. Settings and accounts
+
+| # | Point | Status |
+|---|---|---|
+| 34 | Stripe | **You.** Steps in `PAYMENTS.md`. `scripts/stripe-test-setup.js` creates the test prices |
+| 35 | Resend | **You.** Check the domain, switch off tracking, create the key |
+| 36 | Vercel | **You.** Add the settings. Keep live keys for the end |
+| 37 | Anthropic | **You.** Set a monthly spend limit |
+| 38 | GitHub | **No change needed** for `main`, which is already protected. A pull request to `main` is needed to publish |
+| 39 | Agreements with providers | **You.** Anthropic, Vercel, Upstash, Stripe, Resend, and Google for the mailbox |
+| 40 | Business | **You.** See `legal/sole-trader-ireland.md`. The record of processing and the breach plan are **drafts** |
+
+## 5. Legal pages
+
+| # | Point | Status |
+|---|---|---|
+| 41 | Address, with town and Eircode | **You.** It goes in `lib/legal.js` and the legal pages. The street is already public in this repository's history |
+| 42 | CRO number and VAT | **You** |
+| 43 | No renewal for school plans, and 30 days' notice | **Draft.** The terms say both, and school plans do not renew. Please confirm |
+| 44 | Upstash region | **You** |
+| 45 | Roles, legal bases, transfers, liability, how long data is kept | **Draft.** Questions in `legal/review-questions.md` |
+| 46 | Model withdrawal form, and a full confirmation of the contract | **Draft.** The form is in section 9 of the terms, and the e-mail has a copy of the terms. The address is missing |
+| 47 | Buttons, information before buying, accessibility | **Draft.** The buttons use the words of the directives. **Review Stripe's own button and accessibility** |
+| 48 | Metadata, UK references, draft notes | **Done**, except the draft notes. They stay until the review. Metadata is now **removed** before the AI reads a PDF |
+
+The privacy notice on vocabloom.io today is **older and has gaps**. Publishing replaces it. The draft notes do not stop publishing, but they do stop sales.
+
+## 6. Offers
+
+| # | Point | Status |
+|---|---|---|
+| 49 | Free trial | **Done.** 7 days, 10 pages, with a card. Reminder, automatic start, and one for each address and card |
+| 50 | Student | **Built, and closed** (`legal/student-mode.md`). The impact assessment is a **draft**. Holidays are not known, and there are no limits per class |
+| 51 | School, plus | **Done.** QR colour and up to 40 people |
+| 52 | Academy | **Done.** White label, printing, offline pack and QR colour. Up to 40 people, a number that was chosen here. **Please confirm it** |
+| 53 | School branding | **Done.** Name and colour, set up by you or the school. It has no online price |
+
+## Choices to confirm
+
+- **Margins**, with every conversion used: teacher 74.8%, student 76.6%, packs 73.3% and 70.6%, school 50.7%, school plus 50.1%, academy **49.6%**. The AI cost of €0.06 is an estimate.
+- **Withdrawals** are accepted for 5 extra days. Every buyer except organisations has this right.
+- **Languages:** everything in the project is in English, and Stripe's page opens in English. Stripe's own e-mails and portal may use the customer's language. Set it in Stripe.
+
+## Order
+
+1. **Now:** ask about point 19. Answer 41 to 44. Start the agreements (39) and the review (45 to 47).
+2. **Publish with sales closed:** fill the gaps, merge the pull request to `main`, and check the site. An unsigned request to the webhook must get 503 (`PAYMENTS.md`).
+3. **Test** (33) in test mode, with its own database.
+4. **Open sales:** remove the draft notes after the review, make the first backup, and add the live settings. Start with teacher and packs. Add school plans after their agreement is reviewed.
+5. **Last:** student mode, when every condition is met.

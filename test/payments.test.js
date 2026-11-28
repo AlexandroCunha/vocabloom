@@ -290,6 +290,34 @@ test('a customer who renews for years stays linked, with their team codes and th
   assert.ok(await shop.memory.getJson('vb:order:' + session.id), 'the order can still be found, for a lost code or a data request');
 });
 
+test('a payment for an account that was already deleted is reported, not lost', async () => {
+  const shop = createShop();
+  const { session } = await shop.buy('teacher');
+  shop.state.time = Date.UTC(2027, 1, 20);
+  assert.equal(await shop.send('invoice.paid', shop.invoice(session.subscription, Date.UTC(2027, 2, 2))), 200);
+  assert.match(shop.emailsTo(OPERATOR_EMAIL)[0].text, /already deleted[\s\S]*refund the invoice/);
+});
+
+test('if the database fails while a student order is saved, a repeat still makes both codes work', async () => {
+  const shop = createShop();
+  const session = shop.order('student');
+  const { putJson } = shop.store.shared;
+  for (let failAt = 1; failAt <= 5; failAt += 1) {
+    let writes = 0;
+    shop.store.shared.putJson = async (...args) => {
+      writes += 1;
+      if (writes === failAt) throw new Error('down');
+      return putJson(...args);
+    };
+    await quietly(async () => { await shop.send('checkout.session.completed', session); });
+  }
+  shop.store.shared.putJson = putJson;
+  assert.equal(await shop.send('checkout.session.completed', session), 200);
+  const { text } = shop.emailsTo(BUYER)[0];
+  assert.ok(await opens(shop, text.match(/Your access code: (\S+)/)[1]));
+  assert.ok(await opens(shop, text.match(/student’s code: (\S+)/)[1]));
+});
+
 test('an invoice that arrives before its order is repeated without an alert; someone else\'s is ignored', async () => {
   const shop = createShop();
   const session = shop.order('teacher');

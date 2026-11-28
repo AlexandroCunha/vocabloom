@@ -7,7 +7,6 @@
 [![CI](https://github.com/AlexandroCunha/vocabloom/actions/workflows/ci.yml/badge.svg)](https://github.com/AlexandroCunha/vocabloom/actions/workflows/ci.yml)
 ![Runtime dependencies: none](https://img.shields.io/badge/runtime%20dependencies-none-1B9A5A)
 ![Node 18+](https://img.shields.io/badge/node-%E2%89%A5%2018-388A9F)
-![Student accounts: none](https://img.shields.io/badge/student%20accounts-none-B4252A)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-lightgrey)](LICENSE)
 
 <img src="docs/images/upload.png" alt="Step 1: upload a PDF" width="720">
@@ -16,7 +15,7 @@
 
 A teacher uploads a PDF. An AI (Claude) reads it and builds the exercises. The teacher checks them and gets one link, or a QR code, to share in Google Classroom, WhatsApp, email, anywhere. Students open it on their phone, answer, get feedback that names their real mistake, listen to the questions, and keep the ones they got wrong in a small review deck.
 
-**No student accounts, and nothing about students is ever sent to a server.**
+**Students who open a link need no account, and their answers never leave their device.** Paid plans and an optional student mode are built, but **closed** until [`docs/LAUNCH.md`](docs/LAUNCH.md) is complete.
 
 ## Contents
 
@@ -44,7 +43,8 @@ A teacher uploads a PDF. An AI (Claude) reads it and builds the exercises. The t
 | **Listen** | A speaker on every question and word-bank word, in British English, using the phone's own voice. Nothing is recorded or sent. |
 | **Link or QR code** | The normal link holds the whole worksheet. One click makes a short link and a QR code for the classroom screen or a printed sheet. |
 | **Install and offline** | Add it to the home screen. The app and every worksheet already opened work without a connection. |
-| **Cost control** | One access code per teacher, daily limits, a cache so the same PDF is never paid for twice, and a monthly spend limit at the AI provider. |
+| **Plans** | Subscriptions, packs and school plans with Stripe. My plan shows balances, renewals, team codes, branding and the right to withdraw. Some plans add printing, offline packs, QR colours or white label. |
+| **Cost control** | One access code per person, one conversion for every 2 pages, daily limits, a cache so the same PDF is never paid for twice, and a monthly spend limit at the AI provider. |
 | **Every screen** | Phone first, with care for the iPhone and the iPhone Duo. A wide layout on a computer. |
 
 **Exercise types:** fill in the blanks, short answer, multiple choice, true/false, matching and open writing, with word banks and reading texts.
@@ -118,18 +118,20 @@ The full design (layers, the store, short links, frontend modules, the service w
 
 | Threat | Defence |
 |---|---|
-| Strangers spending API credit | Access codes, wrong-code limits, hourly limits, daily budgets, a cache, and a monthly spend limit at the AI provider |
-| A leaked code | Delete that teacher's pair in `ACCESS_CODES` and redeploy: the others keep working. Codes that still say `CHANGE-ME` are refused |
+| Strangers spending API credit | Access codes, wrong-code limits, hourly limits, balances, daily budgets, a cache, and a monthly spend limit at the AI provider |
+| A leaked code | Customers replace it in My plan. For `ACCESS_CODES`, delete the pair and redeploy: its logins end, and the others keep working. Codes that still say `CHANGE-ME` are refused |
 | Missing or placeholder configuration | Fails closed: production refuses to convert without an access code |
 | Script injection (XSS) | Strict CSP: only the page's own script runs, identified by its SHA-256 hash. No inline handlers, no third-party scripts. All text is escaped |
 | Malicious or broken AI output | Validated and length-limited before use |
+| Hidden data in PDFs | Only a clean copy, without properties, attachments, scripts or old versions, reaches the AI |
+| Forged or repeated payment events | Signed webhooks, changes that can be repeated safely, and one change at a time |
 | Hostile share links | Size and decompressed-size limits (zip-bomb protection), strict link formats |
 | Tampered browser storage | Everything read back is validated again, and stored links must match the exact shape of a worksheet link |
 | IP addresses | Never stored or logged: counters use a keyed hash |
 | Clickjacking, sniffing, leaks | `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy: no-referrer`, HSTS, minimal Permissions-Policy |
 | Supply chain | No runtime dependencies; CI on every pull request; `main` is protected |
 
-**Privacy (EU).** No cookies, no analytics, no third-party fonts or scripts, no student accounts. Student answers, names and review decks stay in the student's own browser. Functions and storage run in Dublin. [`public/privacy.html`](public/privacy.html) is a privacy notice **template** the school must complete and have reviewed.
+**Privacy (EU).** No cookies, no analytics, no third-party fonts or scripts. Student answers, names and review decks stay in the student's own browser. Functions run in Dublin. The legal pages in `public/` are **drafts**: nothing can be sold until every gap is filled and the draft notes are removed. [`docs/legal/legal-basis.md`](docs/legal/legal-basis.md) shows which EU rules they follow.
 
 **Do not upload personal data.** The PDF is sent to the AI provider to be converted. Before use with students, the school needs a data processing agreement and a lawful basis. A GDPR and AI Act checklist is in [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md). To report a vulnerability, see [`SECURITY.md`](SECURITY.md).
 
@@ -138,7 +140,7 @@ The full design (layers, the store, short links, frontend modules, the service w
 - [ ] Set a **monthly spend limit** in the AI provider's console. It is the one limit nothing else can bypass.
 - [ ] Set `ANTHROPIC_API_KEY` and a personal code per teacher in `ACCESS_CODES`. Remove any `CHANGE-ME` placeholder.
 - [ ] If you use the database: add Upstash from the Vercel Marketplace in a European region, and sign the agreement with the storage provider.
-- [ ] Complete [`public/privacy.html`](public/privacy.html): address, legal basis, and how the school informs students and parents. Then remove the yellow *For the school* note.
+- [ ] To sell plans, complete [`docs/LAUNCH.md`](docs/LAUNCH.md). `node scripts/admin.js check` lists what is missing. If you run your own copy, replace the operator in `lib/legal.js` and in the legal pages.
 - [ ] Open a short link with a real access code and check that it works end to end.
 - [ ] Try the page on a real iPhone (and an iPhone Duo, if you have one). Those layouts have only been checked in Chrome.
 - [ ] Confirm `main` is protected and the `test` check passes.
@@ -183,12 +185,15 @@ The free plan is enough to start.
 | `ACCESS_CODES` | Yes (or `ACCESS_CODE`) | One personal code per teacher: `anna:a-long-code,ben:another-long-code`. To withdraw someone, delete their pair and redeploy. |
 | `ACCESS_CODE` | Alternative | A single code for the whole school. Simpler, but cannot be withdrawn for one person. Both can be used together. |
 | `DAILY_LIMIT_PER_TEACHER` | No | Conversions per teacher per day (UTC). Default 30, `0` for no limit. |
-| `DAILY_LIMIT_TOTAL` | No | Conversions per day for the whole school. Default 150, `0` for no limit. |
+| `DAILY_LIMIT_TOTAL` | No | Conversions per day for all codes in `ACCESS_CODES` together. Default 150, `0` for no limit. |
+| `DAILY_LIMIT_PAID` | No | Conversions per day for all paying customers together. Default 500, `0` for no limit. |
 | `CACHE_TTL_DAYS` | No | Days to remember a conversion. Default 7, `0` switches it off. Needs the database to be shared between servers. |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | No | The optional database. Adding Upstash from the Vercel Marketplace fills them in. |
 | `SHARE_TTL_DAYS` | No | Days a short link keeps working. Default 90. |
 | `RATE_LIMIT_SECRET` | No | A long random string used to scramble visitors' IP addresses before they are counted. |
 | `CLAUDE_MODEL` | No | Defaults to `claude-sonnet-5-5`. |
+
+To sell plans, you also need the settings in [`docs/PAYMENTS.md`](docs/PAYMENTS.md).
 
 Without any access code, the live site refuses to convert: anyone with the URL could otherwise spend your API credit.
 
@@ -217,34 +222,39 @@ Sizes, fold features and how each rule was checked: [`docs/DEVICES.md`](docs/DEV
 ## Project structure
 
 ```
-api/                   convert.js, share.js (short links), session.js (login), account.js (My plan),
-                       checkout.js and stripe-webhook.js (payments, see docs/PAYMENTS.md)
-lib/                   config, access codes, limits, storage, cache, short links, PDF checks,
-                       AI adapter, prompt, output validation, security headers, HTTP helpers
+api/                   convert.js, share.js (short links), session.js (login), account.js (My plan), team.js (team codes),
+                       help.js (without login), checkout.js and stripe-webhook.js (payments)
+lib/                   config, access, limits, storage, cache, short links, PDF cleaning, plans, accounts, balances,
+                       payments, e-mail, legal facts, AI adapter, prompt, output validation, security headers, HTTP helpers
 src/                   frontend source: scripts grouped by responsibility, styles, HTML and service worker templates
-scripts/               build.js (src/ -> public/), make-icons.js, fake-redis.js
-public/                what the site serves: index.html and sw.js (generated), demo worksheet, manifest, icons, privacy notice
+scripts/               build.js (src/ -> public/), admin.js (looks after customers), create-customer.js,
+                       stripe-test-setup.js, make-icons.js, and fake services for tests (fake-*.js)
+public/                what the site serves: index.html and sw.js (generated), demo worksheet, manifest, icons, legal pages
 server.js              zero-dependency local server
 test/                  tests, using Node's built-in test runner
-docs/                  ARCHITECTURE.md, COMPLIANCE.md, DEVICES.md and the images used in these pages
+docs/                  the documents below, docs/legal/ and the images used in these pages
 .github/workflows/     CI: the tests run on every push and pull request
 ```
 
-`main` is protected: changes go through a pull request and the `test` check must pass. Functions run in the Dublin region (`vercel.json`).
+`main` is protected: changes go through a pull request, and the `test` check must pass. Functions run in the Dublin region (`vercel.json`).
 
 ## Documentation map
 
 | Document | What is in it |
 |---|---|
+| [`docs/LAUNCH.md`](docs/LAUNCH.md) | **Start here to sell:** what is done, and what is still needed |
+| [`docs/PAYMENTS.md`](docs/PAYMENTS.md) | Plans, settings, Stripe set-up and the test before the first sale |
+| [`docs/OPERATIONS.md`](docs/OPERATIONS.md) | Withdrawals, refunds, codes, data requests, notices and backups |
+| [`docs/legal/`](docs/legal) | Legal basis, questions for the review, student mode and its impact assessment, record of processing, breach plan, sole trader checklist |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Layers, the conversion request, the store, short links, frontend modules, offline, the security design |
 | [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md) | What data exists and where, roles under the GDPR, the checklist for schools |
 | [`docs/DEVICES.md`](docs/DEVICES.md) | iPhone, computer and foldable layouts, and how they were checked |
 | [`SECURITY.md`](SECURITY.md) | How to report a vulnerability, practices, what to do if a code leaks |
-| [`public/privacy.html`](public/privacy.html) | The privacy notice template for the school to complete |
+| [`public/terms.html`](public/terms.html), [`privacy.html`](public/privacy.html), [`school-agreement.html`](public/school-agreement.html), [`student-privacy.html`](public/student-privacy.html) | The legal pages (drafts) |
 
 ## Limits to know
 
-- PDFs up to about 3 MB (Vercel request limit). Very long PDFs may be refused: split them.
+- PDFs up to about 3 MB (Vercel request limit) and 20 pages. Files with a password, or that cannot be read and cleaned, are refused.
 - Each conversion costs a small amount of API usage (typically cents).
 - Read-aloud uses the voices of the student's phone or browser, so quality varies. Some browsers use an online voice; the privacy notice says so.
 - Safari on iPhone can delete what a website saved (answers, review deck, offline copies) after about a week without a visit, unless the site was added to the Home Screen.

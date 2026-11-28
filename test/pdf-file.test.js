@@ -67,6 +67,14 @@ test('comment authors and attachments are left out, and form fields keep their n
   assert.doesNotMatch(text, /Anna|D:2026|xmpmeta/);
 });
 
+test('a font or a picture keeps its name, even when attachments and actions use the same one', () => {
+  const pdf = textOf(makePdf()).replace('/Contents 3 0 R>>', '/Contents 3 0 R /AA <</O 91 0 R>> /Resources <</Font <</AA 3 0 R /JS 3 0 R>> /XObject <</EF 3 0 R /AF 3 0 R>>>>>>');
+  const text = textOf(cleanPdf(Buffer.from(pdf, 'latin1')).bytes);
+  assert.match(text, /\/Font <<\/AA \d+ 0 R\s\/JS \d+ 0 R>>/);
+  assert.match(text, /\/XObject <<\/EF \d+ 0 R\s\/AF \d+ 0 R>>/);
+  assert.doesNotMatch(text, /app\.alert|\/O \d/, 'the action of the page is still left out');
+});
+
 test('a photo keeps its picture and loses what describes it', () => {
   const part = (marker, body) => Buffer.concat([Buffer.from([0xFF, marker, 0, body.length + 2]), Buffer.from(body)]);
   const picture = Buffer.from([0xFF, 0xDA, 0, 2, 1, 2, 3, 0xFF, 0xD9]);
