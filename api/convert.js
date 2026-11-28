@@ -53,7 +53,7 @@ function createHandler(deps = {}) {
 
     const config = readConfig();
     const store = deps.store || storeFor(config);
-    const client = hashClient(clientIp(req), config.clientSecret);
+    const client = hashClient(clientIp(req, { trustPlatformHeaders: config.trustPlatformHeaders }), config.clientSecret);
 
     const teacher = await authenticate({ req, res, config, store, client });
     if (!teacher) return;
@@ -75,9 +75,10 @@ function createHandler(deps = {}) {
       if (cached) return sendJson(res, 200, { worksheet: cached, cached: true });
     }
 
-    // Is there money left for today? A shared code counts against the school total only.
+    // Is there a place left in today's budget? A shared code counts against the school total only.
+    // The place is taken before the paid call, so requests that arrive together cannot all use the last one.
     const budget = createDailyBudget(store, { now });
-    const room = await budget.check(teacher.name, {
+    const room = await budget.reserve(teacher.name, {
       perTeacher: teacher.shared ? 0 : config.dailyLimitPerTeacher,
       total: config.dailyLimitTotal
     });
@@ -90,13 +91,13 @@ function createHandler(deps = {}) {
 
     try {
       const worksheet = await convert(pdf, config);
-      await bestEffort([budget.spend(teacher.name), writeCached(store, pdf, config.model, worksheet, config.cacheTtlSeconds)]);
+      await bestEffort([writeCached(store, pdf, config.model, worksheet, config.cacheTtlSeconds)]);
       sendJson(res, 200, { worksheet });
     } catch (error) {
+      // "No exercises" and "too long" (422) mean the AI did read the PDF, so the place stays used. A provider
+      // that is down or busy (502, 503), or any unexpected failure, did no paid work: the place is given back.
+      if (!(error instanceof ConversionError) || error.status !== 422) await room.release();
       if (!(error instanceof ConversionError)) throw error;
-      // "No exercises" and "too long" mean the AI did read the PDF, so they are paid for. A provider
-      // that is down or busy (502, 503) did no work and costs nothing.
-      if (error.status === 422) await bestEffort([budget.spend(teacher.name)]);
       sendJson(res, error.status, { error: error.publicMessage });
     }
   };

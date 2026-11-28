@@ -1,7 +1,7 @@
 'use strict';
 /**
  * A tiny stand-in for Upstash Redis (its REST API), for local development and for the tests.
- * It understands only the commands Vocabloom uses: GET SET(EX, NX) INCR TTL DEL EXPIRE.
+ * It understands only the commands Vocabloom uses: GET SET(EX, NX) INCR DECR TTL DEL EXPIRE.
  *
  *   node scripts/fake-redis.js          starts it on http://127.0.0.1:8787 and prints the variables to use
  *
@@ -58,6 +58,17 @@ function createFakeRedis({ now = Date.now, token = 'test-token' } = {}) {
         if (!entry) return 0;
         entry.expiresAt = now() + Number(rest[0]) * 1000;
         return 1;
+      }
+      case 'DECR': {
+        const entry = live(key);
+        if (!entry) {
+          // Real Redis creates the counter at -1 with no expiry. Vocabloom repairs that itself, so mirror it.
+          data.set(key, { value: '-1', expiresAt: null });
+          return -1;
+        }
+        if (!/^-?\d+$/.test(entry.value)) throw new Error('ERR value is not an integer or out of range');
+        entry.value = String(Number(entry.value) - 1);
+        return Number(entry.value);
       }
       case 'DEL':
         return data.delete(key) ? 1 : 0;

@@ -63,7 +63,7 @@ Dependencies point inwards: the handlers use `lib/`, and `lib/` never imports a 
 
 ### The store
 
-`lib/store.js` hides the database behind five calls: `hit` (count), `peek` (look without counting), `forget`, `getJson` and `putJson`. Every key starts with `vb:` and has an expiry.
+`lib/store.js` hides the database behind six calls: `hit` (count), `peek` (look without counting), `release` (take one back), `forget`, `getJson` and `putJson`. Every key starts with `vb:` and has an expiry.
 
 | | Used when | Behaviour |
 |---|---|---|

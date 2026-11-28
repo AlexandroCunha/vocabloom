@@ -38,7 +38,7 @@ async function setup({ redis = true, now = Date.now } = {}) {
   const handler = createHandler({ store, now });
   async function call({ method = 'GET', query = '', code = 'teacher-code', body, ip = '10.0.0.1' } = {}) {
     const res = fakeResponse();
-    await handler({ method, url: '/api/share' + query, headers: { 'x-access-code': code, 'x-forwarded-for': ip }, body }, res);
+    await handler({ method, url: '/api/share' + query, headers: { 'x-access-code': code }, socket: { remoteAddress: ip }, body }, res);
     return { status: res.statusCode, json: JSON.parse(res.body), headers: res.headers };
   }
   return { call, fake, store, stop: () => (redis ? fake.stop() : null) };

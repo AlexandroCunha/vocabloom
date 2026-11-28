@@ -41,7 +41,7 @@ function setup({ convert, now } = {}) {
   });
   async function call({ method = 'POST', code = 'school-code', body = { pdf: FAKE_PDF }, ip = '10.0.0.1' } = {}) {
     const res = fakeResponse();
-    await handler({ method, headers: { 'x-access-code': code, 'x-forwarded-for': ip }, body }, res);
+    await handler({ method, headers: { 'x-access-code': code }, socket: { remoteAddress: ip }, body }, res);
     return { status: res.statusCode, json: JSON.parse(res.body), headers: res.headers };
   }
   return { call, calls, store };
@@ -240,6 +240,14 @@ test('a provider that is busy or down costs nothing, but a PDF the AI read and r
   });
 });
 
+test('an unexpected failure gives its place back, so it does not use up the budget', () => withEnv({ ...LIVE, DAILY_LIMIT_TOTAL: '1' }, async () => {
+  let broken = true;
+  const { call } = setup({ convert: async () => { if (broken) throw new TypeError('bug'); return JSON.parse(JSON.stringify(WORKSHEET)); } });
+  await assert.rejects(() => call({ body: { pdf: pdfNumber(1) } }), TypeError);
+  broken = false;
+  assert.equal((await call({ body: { pdf: pdfNumber(2) } })).status, 200, 'the only place was given back');
+}));
+
 test('errors that are not ConversionErrors are not hidden', () => withEnv(LIVE, async () => {
   const { call } = setup({ convert: async () => { throw new TypeError('bug'); } });
   await assert.rejects(() => call(), TypeError);
@@ -255,7 +263,7 @@ test('what reaches the database holds no IP address, no access code and no PDF',
       const store = createStore({ redisUrl: 'http://127.0.0.1:' + port, redisToken: 'test-token' });
       const handler = createHandler({ store, convert: async () => JSON.parse(JSON.stringify(WORKSHEET)) });
       const res = fakeResponse();
-      await handler({ method: 'POST', headers: { 'x-access-code': 'anna-secret-code', 'x-forwarded-for': '203.0.113.77' }, body: { pdf: pdfNumber(9) } }, res);
+      await handler({ method: 'POST', headers: { 'x-access-code': 'anna-secret-code' }, socket: { remoteAddress: '203.0.113.77' }, body: { pdf: pdfNumber(9) } }, res);
       assert.equal(res.statusCode, 200);
     });
     const everything = JSON.stringify(fake.log) + JSON.stringify([...fake.data.keys()]);
