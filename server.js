@@ -34,7 +34,9 @@ const API_ROUTES = {
   '/api/share': require('./api/share.js'),
   '/api/account': require('./api/account.js'),
   '/api/session': require('./api/session.js'),
-  '/api/checkout': require('./api/checkout.js')
+  '/api/checkout': require('./api/checkout.js'),
+  '/api/team': require('./api/team.js'),
+  '/api/help': require('./api/help.js')
 };
 
 // Routes in the web-standard form, which receive the exact text of the request.

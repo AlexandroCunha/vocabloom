@@ -11,7 +11,8 @@ const { readConfig } = require('../lib/config');
 const { SECURITY_HEADERS } = require('../lib/security');
 const { storeFor } = require('../lib/store');
 const { verifySignature } = require('../lib/stripe');
-const { handleEvent } = require('../lib/payments');
+const { handleEvent, NotYetError } = require('../lib/payments');
+const { tellOperator } = require('../lib/email');
 
 const MAX_BODY_CHARS = 1024 * 1024;
 
@@ -43,7 +44,14 @@ function createPost(deps = {}) {
       return reply(200, { received: true });
     } catch (error) {
       // Our own errors name an order or a subscription, never a person or a code.
-      console.error('Stripe event ' + ((event && event.id) || '(unreadable)') + ' was not handled: ' + error.message);
+      const id = (event && event.id) || '(unreadable)';
+      console.error('Stripe event ' + id + ' was not handled: ' + error.message);
+      if (!(error instanceof NotYetError) && config.operatorEmail) {
+        // At most one alert a day for each event, however often Stripe repeats it.
+        await tellOperator(config, 'Stripe event ' + id + ' (' + ((event && event.type) || 'unknown') + ') could not be handled: ' + error.message
+          + '. Stripe will repeat it. If it keeps failing, a customer may be waiting. See docs/OPERATIONS.md.', 'event-failed/' + id, deps.fetch)
+          .catch(failure => console.error('The operator could not be told: ' + failure.message));
+      }
       return reply(500, { error: 'Not handled. Please send it again.' });
     }
   };

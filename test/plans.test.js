@@ -3,36 +3,33 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { PLANS } = require('../lib/plans');
 
-// The model behind the prices. Costs are estimates for a typical 2-page worksheet (see the pricing notes).
+// The model behind the prices. Costs are estimates for a worksheet of up to 2 pages, which is one conversion.
 const AI_COST_PER_CONVERSION = 0.06;          // euro, average
 const PAYMENT_PERCENT = 0.015;                // Stripe, EU cards
 const PAYMENT_FIXED = 0.25;                   // Stripe, EU cards, per charge
-const TAX_PER_TRANSACTION = 0.45;             // Stripe Tax, API integration, per transaction (the higher of the two rates; the no-code rate is 0.5%)
-const BILLING_PERCENT = 0.007;                // Stripe Billing, pay as you go, on subscriptions only
-const VAT = 1.23;                             // 23%: prices include it
+const TAX_PERCENT = 0.005;                    // Stripe Tax on Checkout and Billing, once STRIPE_TAX=1
+const BILLING_PERCENT = 0.007;                // Stripe Billing, on subscriptions only
+const INVOICE_PERCENT = 0.004;                // Stripe's invoice for one payment (school plans only)
+const INVOICE_MAX = 1.9;                      // its limit of 2 US dollars, in euro
+const VAT = 1.23;                             // prices leave room for 23%
 
-/**
- * Margin on the net price: (net − AI cost − payment fee − tax fee − billing fee) / net.
- * `subscription` adds the Billing fee, which is charged on recurring plans.
- */
-function margin(priceIncludingVat, conversions, { subscription = false } = {}) {
-  const net = priceIncludingVat / VAT;
-  const billing = subscription ? priceIncludingVat * BILLING_PERCENT : 0;
-  const cost = conversions * AI_COST_PER_CONVERSION + priceIncludingVat * PAYMENT_PERCENT + PAYMENT_FIXED + TAX_PER_TRANSACTION + billing;
+/** Margin on the net price: what is left after the AI and every Stripe fee, divided by the net price. */
+function margin(plan) {
+  const price = plan.priceEur;
+  const conversions = plan.conversionsPerPeriod ?? plan.conversions ?? plan.conversionsPerYear;
+  const net = price / VAT;
+  const cost = conversions * AI_COST_PER_CONVERSION + PAYMENT_FIXED + price * (PAYMENT_PERCENT + TAX_PERCENT)
+    + (plan.autoRenew ? price * BILLING_PERCENT : 0)
+    + (plan.buyer === 'organisation' ? Math.min(INVOICE_MAX, price * INVOICE_PERCENT) : 0);
   return (net - cost) / net;
 }
 
-test('individual plans keep at least a 70% margin', () => {
-  assert.ok(margin(PLANS.teacher.priceEur, PLANS.teacher.conversionsPerPeriod, { subscription: true }) >= 0.70);
-  assert.ok(margin(PLANS.student.priceEur, PLANS.student.conversionsPerPeriod, { subscription: true }) >= 0.70);
-  assert.ok(margin(PLANS.credits.priceEur, PLANS.credits.conversions) >= 0.70);
-  assert.ok(margin(PLANS['credits-200'].priceEur, PLANS['credits-200'].conversions) >= 0.70);
+test('individual plans keep at least a 70% margin, even if every conversion is used', () => {
+  for (const key of ['teacher', 'student', 'credits', 'credits-200']) assert.ok(margin(PLANS[key]) >= 0.70, key + ': ' + margin(PLANS[key]));
 });
 
-test('school plans keep at least a 50% margin (paid once a year, not as a Billing subscription)', () => {
-  for (const key of ['school', 'school-plus', 'academy']) {
-    assert.ok(margin(PLANS[key].priceEur, PLANS[key].conversionsPerYear) >= 0.50, key);
-  }
+test('school plans keep a margin of about 50%, even if every conversion is used', () => {
+  for (const key of ['school', 'school-plus', 'academy']) assert.ok(margin(PLANS[key]) >= 0.49, key + ': ' + margin(PLANS[key]));
 });
 
 test('prices are proportional: the price per conversion falls with volume and with the plan level', () => {

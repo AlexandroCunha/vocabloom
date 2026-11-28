@@ -11,8 +11,8 @@ const { hashClient, clientIp } = require('../lib/security');
 const { sendJson } = require('../lib/http');
 const { storeFor } = require('../lib/store');
 const { authenticate, bearerToken } = require('../lib/access');
-const { accountView } = require('../lib/customers');
-const { createSession, revokeSession, subjectOf } = require('../lib/sessions');
+const { accessView } = require('../lib/account');
+const { createSession, revokeSession } = require('../lib/sessions');
 
 /**
  * `deps` exists for tests: a store and the clock can be replaced.
@@ -23,7 +23,7 @@ function createHandler(deps = {}) {
       return sendJson(res, 405, { error: 'Use POST to log in or DELETE to log out.' }, { Allow: 'POST, DELETE' });
     }
 
-    const config = readConfig();
+    const config = deps.config || readConfig();
     const store = deps.store || storeFor(config);
     const now = deps.now ? deps.now() : Date.now();
 
@@ -33,14 +33,14 @@ function createHandler(deps = {}) {
     }
 
     const client = hashClient(clientIp(req, { trustPlatformHeaders: config.trustPlatformHeaders }), config.clientSecret);
-    const teacher = await authenticate({ req, res, config, store, client, now });
-    if (!teacher) return;
+    const access = await authenticate({ req, res, config, store, client, now });
+    if (!access) return;
 
-    const { token, expiresAt } = await createSession(store, subjectOf(teacher), now);
+    const { token, expiresAt } = await createSession(store, access.subject, now);
     return sendJson(res, 200, {
       token,
       expiresAt: new Date(expiresAt).toISOString(),
-      account: accountView(teacher)
+      account: accessView(access)
     });
   };
 }

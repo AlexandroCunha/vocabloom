@@ -1,7 +1,7 @@
 'use strict';
 /**
  * A tiny stand-in for Upstash Redis (its REST API), for local development and for the tests.
- * It understands only the commands Vocabloom uses: GET SET(EX, NX) INCR DECR TTL DEL EXPIRE.
+ * It understands only the commands Vocabloom uses: GET SET(EX, NX) INCRBY DECRBY TTL DEL EXPIRE SCAN.
  *
  *   node scripts/fake-redis.js          starts it on http://127.0.0.1:8787 and prints the variables to use
  *
@@ -41,10 +41,10 @@ function createFakeRedis({ now = Date.now, token = 'test-token' } = {}) {
         data.set(key, { value: rest[0], expiresAt: seconds ? now() + seconds * 1000 : null });
         return 'OK';
       }
-      case 'INCR': {
+      case 'INCRBY': {
         const entry = live(key) || { value: '0', expiresAt: null };
         if (!/^-?\d+$/.test(entry.value)) throw new Error('ERR value is not an integer or out of range');
-        entry.value = String(Number(entry.value) + 1);
+        entry.value = String(Number(entry.value) + Number(rest[0]));
         data.set(key, entry);
         return Number(entry.value);
       }
@@ -59,16 +59,23 @@ function createFakeRedis({ now = Date.now, token = 'test-token' } = {}) {
         entry.expiresAt = now() + Number(rest[0]) * 1000;
         return 1;
       }
-      case 'DECR': {
+      case 'DECRBY': {
         const entry = live(key);
         if (!entry) {
-          // Real Redis creates the counter at -1 with no expiry. Vocabloom repairs that itself, so mirror it.
-          data.set(key, { value: '-1', expiresAt: null });
-          return -1;
+          // Real Redis creates the counter below zero with no expiry. Vocabloom repairs that itself, so mirror it.
+          data.set(key, { value: String(-Number(rest[0])), expiresAt: null });
+          return -Number(rest[0]);
         }
         if (!/^-?\d+$/.test(entry.value)) throw new Error('ERR value is not an integer or out of range');
-        entry.value = String(Number(entry.value) - 1);
+        entry.value = String(Number(entry.value) - Number(rest[0]));
         return Number(entry.value);
+      }
+      case 'SCAN': {
+        // Two pages, so callers must follow the cursor. Only "prefix*" patterns are understood.
+        const prefix = rest[1].slice(0, -1);
+        const keys = [...data.keys()].filter(name => name.startsWith(prefix) && live(name));
+        const half = Math.ceil(keys.length / 2);
+        return key === '0' ? ['7', keys.slice(0, half)] : ['0', keys.slice(half)];
       }
       case 'DEL':
         return data.delete(key) ? 1 : 0;

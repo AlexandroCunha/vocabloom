@@ -6,10 +6,12 @@ const { createHandler } = require('../api/convert');
 const { createStore } = require('../lib/store');
 const { ConversionError } = require('../lib/claude');
 const { createFakeRedis } = require('../scripts/fake-redis');
+const { makePdf } = require('../scripts/fake-pdf');
 
 const WORKSHEET = { title: 'T', answerKeyFound: true, sections: [{ type: 'short', title: 'A', items: [{ prompt: 'Q?', answers: ['a'] }] }] };
-const pdfNumber = n => 'JVBERi0xLjQK' + 'A'.repeat(n); // "%PDF-1.4" plus filler: a different PDF for every n
+const pdfNumber = n => makePdf({ text: 'Worksheet ' + n }).toString('base64'); // a different PDF for every n
 const FAKE_PDF = pdfNumber(0);
+const converted = () => ({ worksheet: JSON.parse(JSON.stringify(WORKSHEET)), personalData: false });
 
 const ENV_NAMES = ['MOCK', 'ACCESS_CODE', 'ACCESS_CODES', 'ANTHROPIC_API_KEY', 'VERCEL_ENV', 'DAILY_LIMIT_PER_TEACHER',
   'DAILY_LIMIT_TOTAL', 'CACHE_TTL_DAYS', 'UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN', 'KV_REST_API_URL', 'KV_REST_API_TOKEN'];
@@ -37,7 +39,7 @@ function setup({ convert, now } = {}) {
   const store = createStore({ redisUrl: '', redisToken: '' }, { now });
   const handler = createHandler({
     store, now,
-    convert: convert || (async () => { calls.convert += 1; return JSON.parse(JSON.stringify(WORKSHEET)); })
+    convert: convert || (async () => { calls.convert += 1; return converted(); })
   });
   async function call({ method = 'POST', code = 'school-code', body = { pdf: FAKE_PDF }, ip = '10.0.0.1' } = {}) {
     const res = fakeResponse();
@@ -242,7 +244,7 @@ test('a provider that is busy or down costs nothing, but a PDF the AI read and r
 
 test('an unexpected failure gives its place back, so it does not use up the budget', () => withEnv({ ...LIVE, DAILY_LIMIT_TOTAL: '1' }, async () => {
   let broken = true;
-  const { call } = setup({ convert: async () => { if (broken) throw new TypeError('bug'); return JSON.parse(JSON.stringify(WORKSHEET)); } });
+  const { call } = setup({ convert: async () => { if (broken) throw new TypeError('bug'); return converted(); } });
   await assert.rejects(() => call({ body: { pdf: pdfNumber(1) } }), TypeError);
   broken = false;
   assert.equal((await call({ body: { pdf: pdfNumber(2) } })).status, 200, 'the only place was given back');
@@ -261,7 +263,7 @@ test('what reaches the database holds no IP address, no access code and no PDF',
   try {
     await withEnv({ ANTHROPIC_API_KEY: 'k', ACCESS_CODES: 'anna:anna-secret-code', UPSTASH_REDIS_REST_URL: 'http://127.0.0.1:' + port, UPSTASH_REDIS_REST_TOKEN: 'test-token' }, async () => {
       const store = createStore({ redisUrl: 'http://127.0.0.1:' + port, redisToken: 'test-token' });
-      const handler = createHandler({ store, convert: async () => JSON.parse(JSON.stringify(WORKSHEET)) });
+      const handler = createHandler({ store, convert: async () => converted() });
       const res = fakeResponse();
       await handler({ method: 'POST', headers: { 'x-access-code': 'anna-secret-code' }, socket: { remoteAddress: '203.0.113.77' }, body: { pdf: pdfNumber(9) } }, res);
       assert.equal(res.statusCode, 200);
@@ -269,7 +271,7 @@ test('what reaches the database holds no IP address, no access code and no PDF',
     const everything = JSON.stringify(fake.log) + JSON.stringify([...fake.data.keys()]);
     assert.doesNotMatch(everything, /203\.0\.113\.77/);
     assert.doesNotMatch(everything, /anna-secret-code/);
-    assert.doesNotMatch(everything, /JVBERi0x/);
+    assert.doesNotMatch(everything, /JVBERi0|%PDF/);
     assert.ok([...fake.data.keys()].every(key => key.startsWith('vb:')));
     assert.ok([...fake.data.values()].every(entry => entry.expiresAt !== null), 'every key expires');
   } finally { await fake.stop(); }

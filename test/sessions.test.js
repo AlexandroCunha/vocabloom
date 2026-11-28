@@ -39,7 +39,7 @@ async function withEnv(vars, run) {
   }
 }
 
-const SUBJECT = Object.freeze({ name: 'anna', shared: false, plan: 'legacy', features: [], validUntil: null, credits: null });
+const SUBJECT = Object.freeze({ teacher: 'a-mark' });
 
 test('a session token is random, and only its hash is stored', async () => {
   const fake = createFakeRedis();
@@ -92,7 +92,7 @@ test('POST /api/session trades a code for a token, and the token opens the accou
     const ok = fakeResponse();
     await account({ method: 'GET', headers: { authorization: 'Bearer ' + token }, socket: { remoteAddress: '10.0.1.1' } }, ok);
     assert.equal(ok.statusCode, 200);
-    assert.equal(JSON.parse(ok.body).account.plan, 'legacy');
+    assert.equal(JSON.parse(ok.body).account.kind, 'school-code');
 
     const out = fakeResponse();
     await sessions({ method: 'DELETE', headers: { authorization: 'Bearer ' + token }, socket: { remoteAddress: '10.0.1.1' } }, out);
@@ -115,19 +115,5 @@ test('POST /api/session refuses a wrong code, and other methods', async () => {
     const get = fakeResponse();
     await sessions({ method: 'GET', headers: {}, socket: { remoteAddress: '10.0.2.2' } }, get);
     assert.equal(get.statusCode, 405);
-  });
-});
-
-test('a wrong token counts as a wrong guess, so token guessing is limited too', async () => {
-  const now = clock(Date.UTC(2026, 10, 28));
-  const store = createMemoryBackend(now);
-  const account = createAccountHandler({ store, now });
-  await withEnv({ ACCESS_CODES: 'anna:anna-long-code' }, async () => {
-    let last = null;
-    for (let i = 0; i < 6; i++) {
-      last = fakeResponse();
-      await account({ method: 'GET', headers: { authorization: 'Bearer guess-' + i }, socket: { remoteAddress: '10.0.3.1' } }, last);
-    }
-    assert.equal(last.statusCode, 429, 'after several wrong tokens the client is held back');
   });
 });

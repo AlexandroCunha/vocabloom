@@ -13,6 +13,7 @@ const { sendJson, sendTooManyRequests, readJsonBody, readQuery } = require('../l
 const { storeFor, createMemoryBackend } = require('../lib/store');
 const { createLimiter } = require('../lib/limits');
 const { authenticate } = require('../lib/access');
+const { brandFor } = require('../lib/branding');
 const { createLink, readLink, LinkError } = require('../lib/links');
 
 function respondWithLinkError(res, error) {
@@ -20,7 +21,7 @@ function respondWithLinkError(res, error) {
   sendJson(res, error.status, { error: error.publicMessage });
 }
 
-/** `deps.store` and `deps.now` exist for tests. */
+/** `deps` exists for tests: the store, the settings and the clock can be replaced. */
 function createHandler(deps = {}) {
   // Reading a link costs next to nothing, so its limit lives in this instance's memory and never
   // adds load to the database. Creating a link is limited in the shared store, like conversions.
@@ -41,15 +42,20 @@ function createHandler(deps = {}) {
   }
 
   async function create(req, res, config, store, client) {
-    const teacher = await authenticate({ req, res, config, store, client });
-    if (!teacher) return;
+    const access = await authenticate({ req, res, config, store, client, now: deps.now ? deps.now() : Date.now() });
+    if (!access) return;
+    if (access.role === 'student' || !access.features.includes('share-link')) {
+      return sendJson(res, 403, { error: 'Your plan does not include short links.' });
+    }
 
-    const attempt = await createLimiter(store, { name: 'share-create', ...LIMITS.shareCreations }).hit(client);
+    const attempt = await createLimiter(store, { name: 'share-create', ...LIMITS.shareCreations }).hit(access.limitId || client);
     if (attempt.limited) return sendTooManyRequests(res, attempt.retryAfter, 'Too many short links created. Try again later.');
 
     const body = readJsonBody(req);
     try {
-      const id = await createLink(store.shared, body && body.worksheet, config.shareTtlSeconds);
+      // The brand comes from the plan, never from the request.
+      const worksheet = body && body.worksheet && { ...body.worksheet, brand: brandFor(access) };
+      const id = await createLink(store.shared, worksheet, config.shareTtlSeconds);
       sendJson(res, 200, { id, days: Math.round(config.shareTtlSeconds / DAY_SECONDS) });
     } catch (error) {
       respondWithLinkError(res, error);
@@ -60,7 +66,7 @@ function createHandler(deps = {}) {
     if (req.method !== 'GET' && req.method !== 'POST') {
       return sendJson(res, 405, { error: 'Use GET or POST.' }, { Allow: 'GET, POST' });
     }
-    const config = readConfig();
+    const config = deps.config || readConfig();
     const store = deps.store || storeFor(config);
     const client = hashClient(clientIp(req, { trustPlatformHeaders: config.trustPlatformHeaders }), config.clientSecret);
     return req.method === 'GET' ? open(req, res, config, store, client) : create(req, res, config, store, client);
