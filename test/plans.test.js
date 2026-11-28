@@ -7,23 +7,29 @@ const { PLANS } = require('../lib/plans');
 const AI_COST_PER_CONVERSION = 0.06;          // euro, average
 const PAYMENT_PERCENT = 0.015;                // Stripe, EU cards
 const PAYMENT_FIXED = 0.25;                   // Stripe, EU cards, per charge
+const TAX_PER_TRANSACTION = 0.45;             // Stripe Tax, API integration, per transaction (the higher of the two rates; the no-code rate is 0.5%)
+const BILLING_PERCENT = 0.007;                // Stripe Billing, pay as you go, on subscriptions only
 const VAT = 1.23;                             // 23%: prices include it
 
-/** Margin on the net price: (net − AI cost − payment fee) / net. */
-function margin(priceIncludingVat, conversions) {
+/**
+ * Margin on the net price: (net − AI cost − payment fee − tax fee − billing fee) / net.
+ * `subscription` adds the Billing fee, which is charged on recurring plans.
+ */
+function margin(priceIncludingVat, conversions, { subscription = false } = {}) {
   const net = priceIncludingVat / VAT;
-  const cost = conversions * AI_COST_PER_CONVERSION + priceIncludingVat * PAYMENT_PERCENT + PAYMENT_FIXED;
+  const billing = subscription ? priceIncludingVat * BILLING_PERCENT : 0;
+  const cost = conversions * AI_COST_PER_CONVERSION + priceIncludingVat * PAYMENT_PERCENT + PAYMENT_FIXED + TAX_PER_TRANSACTION + billing;
   return (net - cost) / net;
 }
 
 test('individual plans keep at least a 70% margin', () => {
-  assert.ok(margin(PLANS.teacher.priceEur, PLANS.teacher.conversionsPerPeriod) >= 0.70);
-  assert.ok(margin(PLANS.student.priceEur, PLANS.student.conversionsPerPeriod) >= 0.70);
+  assert.ok(margin(PLANS.teacher.priceEur, PLANS.teacher.conversionsPerPeriod, { subscription: true }) >= 0.70);
+  assert.ok(margin(PLANS.student.priceEur, PLANS.student.conversionsPerPeriod, { subscription: true }) >= 0.70);
   assert.ok(margin(PLANS.credits.priceEur, PLANS.credits.conversions) >= 0.70);
   assert.ok(margin(PLANS['credits-200'].priceEur, PLANS['credits-200'].conversions) >= 0.70);
 });
 
-test('school plans keep at least a 50% margin', () => {
+test('school plans keep at least a 50% margin (paid once a year, not as a Billing subscription)', () => {
   for (const key of ['school', 'school-plus', 'academy']) {
     assert.ok(margin(PLANS[key].priceEur, PLANS[key].conversionsPerYear) >= 0.50, key);
   }

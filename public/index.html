@@ -3191,16 +3191,16 @@ async function renderShareStep(session, nav) {
  * Payments are not connected yet, so the free trial and the purchase buttons are shown as coming soon. */
 
 const OFFERS = {
-  teacher: { price: 9, conversions: 30, trialDays: 7, trialPages: 10 },
-  student: { price: 6.5, conversions: 20 },
-  credits50: { price: 15, conversions: 50 },
-  credits200: { price: 54, conversions: 200 },
-  school: { price: 155, conversions: 1000 },
-  schoolPlus: { price: 310, conversions: 2000 },
+  teacher: { price: 11.5, conversions: 30, trialDays: 7, trialPages: 10 },
+  student: { price: 8.9, conversions: 20 },
+  credits50: { price: 16.5, conversions: 50 },
+  credits200: { price: 56, conversions: 200 },
+  school: { price: 160, conversions: 1000 },
+  schoolPlus: { price: 315, conversions: 2000 },
   academy: { price: 775, conversions: 5000 }
 };
 
-/** A price as the customer reads it, including VAT: "€9", "€6.50". */
+/** A price as the customer reads it, including VAT: "€160", "€11.50". */
 function priceText(amount) {
   return '€' + (Number.isInteger(amount) ? String(amount) : amount.toFixed(2));
 }

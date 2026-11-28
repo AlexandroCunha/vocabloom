@@ -34,7 +34,7 @@ test('the prices and quotas on the page are the ones in lib/plans.js', () => {
 
 test('prices are written the way a customer reads them', () => {
   const { priceText } = loadOffers();
-  assert.equal(priceText(9), '€9');
-  assert.equal(priceText(6.5), '€6.50');
-  assert.equal(priceText(155), '€155');
+  assert.equal(priceText(11.5), '€11.50');
+  assert.equal(priceText(8.9), '€8.90');
+  assert.equal(priceText(160), '€160');
 });

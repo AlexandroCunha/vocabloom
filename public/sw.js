@@ -9,7 +9,7 @@
  *   3. everything else is left alone. Uploads and conversions (anything that is not a plain GET) never
  *      go through this file, and student answers never leave the page, so there is nothing of theirs to keep.
  */
-const VERSION = '9a11ffd11b20';
+const VERSION = '1c5e7b733b01';
 const APP_CACHE = 'vocabloom-app-' + VERSION;
 const WORKSHEET_CACHE = 'vocabloom-worksheets';   // kept when a new version of the app is installed
 const APP_FILES = ["/","/manifest.webmanifest","/icons/icon-192.png","/icons/icon-512.png","/icons/icon-maskable-512.png","/icons/apple-touch-icon.png","/privacy.html","/terms.html"];
