@@ -25,7 +25,7 @@ function contractHtml(contract, index) {
   const actions = (contract.canCancel ? '<button class="ghost" data-do="cancel" data-i="' + index + '">Terminate the contract here</button>' : '')
     + (contract.canResume ? '<button class="ghost" data-do="resume" data-i="' + index + '">Turn the renewal on again</button>' : '')
     + (contract.canWithdraw ? '<button class="ghost" data-do="withdraw" data-i="' + index + '">Withdraw from contract here</button>' : '');
-  return '<div class="card offer"><h3>' + esc(contract.name) + '</h3>'
+  return '<div class="offer"><h3>' + esc(contract.name) + '</h3>'
     + '<p class="price">' + left + ' of ' + limit + ' ' + esc(unit) + ' left</p><p>' + esc(contractDates(contract)) + '</p>'
     + (contract.id.indexOf('cs_') === 0 ? '<p class="sub order-id">Order: ' + esc(contract.id) + '</p>' : '')
     + (actions ? '<div class="btns">' + actions + '</div>' : '') + '<div data-confirm="' + index + '"></div></div>';

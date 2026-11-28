@@ -6,7 +6,7 @@ const LOADING_MESSAGES = ['Reading your PDF...', 'Finding the exercises...', 'Wo
 /* Wording that fits the device: "Tap" on a phone, "Click" and "drop it here" where there is a mouse (see .touch-only and .mouse-only). */
 const TAP_OR_CLICK = '<span class="touch-only">tap</span><span class="mouse-only">click</span>';
 const DROP_BOX_TEXT = '<span class="ic">&#8593;</span><span class="touch-only">Tap</span><span class="mouse-only">Click</span> to choose a PDF<br>'
-  + '<small><span class="mouse-only">or drop it here &middot; </span>up to about 3 MB</small>';
+  + '<small><span class="mouse-only">or drop it here, </span>up to about 3 MB</small>';
 
 function uploadStepHtml() {
   return '<section class="panel up"><div class="up-intro"><h2>Upload a PDF</h2><p class="lead">Any worksheet: vocabulary, grammar, reading, true/false, matching&hellip; The AI finds the exercises and turns them into questions students can answer on a phone.</p>'
@@ -49,7 +49,7 @@ function showLoadingOverlay() {
   const overlay = document.createElement('div');
   overlay.className = 'load';
   overlay.setAttribute('role', 'status');
-  overlay.innerHTML = '<div class="spin"></div><div id="lm" style="font-weight:700;font-size:18px">' + LOADING_MESSAGES[0] + '</div><div style="color:#5f776f;font-size:14px">This usually takes 20&ndash;60 seconds.</div>';
+  overlay.innerHTML = '<div class="spin"></div><div id="lm" style="font-weight:700;font-size:18px">' + LOADING_MESSAGES[0] + '</div><div style="color:var(--mute);font-size:15px">This usually takes 20&ndash;60 seconds.</div>';
   document.body.appendChild(overlay);
   let step = 0;
   const timer = setInterval(() => {

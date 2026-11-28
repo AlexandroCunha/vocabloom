@@ -18,14 +18,15 @@
 
 /* ---- Outer display upright (382 x 580) and a half-width window (385 x 571): little height, so the header and the cards are tighter ---- */
 @media (max-width:480px) and (max-height:640px) and (orientation:portrait){
-.top{padding-top:calc(14px + var(--sat));padding-bottom:40px}
+.top{padding-top:calc(8px + var(--sat));padding-bottom:8px}
 .top h1{font-size:24px}
-.hero{padding-top:calc(14px + var(--sat));padding-bottom:40px}
+.hero{padding-top:calc(14px + var(--sat));padding-bottom:16px}
 .hero h1{font-size:25px;margin:4px 0 0}
-.steps div{padding-top:8px;padding-bottom:8px}
+.steps div{min-height:46px;padding-top:6px;padding-bottom:6px}
 .bar{padding-top:calc(6px + var(--sat));padding-bottom:9px;margin-top:10px}
 .pl h3{font-size:19px;margin-top:22px}
-.card{padding:12px 12px 10px;margin-bottom:10px}
+.card{padding:12px;margin-bottom:8px}
+.card:has(>.q>b)>.q>b{top:12px}
 .q{margin-bottom:8px}
 }
 
@@ -41,13 +42,13 @@
 
 /* ---- On a touch screen the header also gives height back (a short computer window keeps its header as it is) ---- */
 @media (orientation:landscape) and (max-height:700px) and (hover:none){
-.top{padding-top:calc(12px + var(--sat));padding-bottom:36px}
+.top{padding-top:calc(6px + var(--sat));padding-bottom:6px}
 .top h1{font-size:24px}
 .top p{display:none}
-.hero{padding-top:calc(12px + var(--sat));padding-bottom:36px}
+.hero{padding-top:calc(12px + var(--sat));padding-bottom:14px}
 .hero h1{font-size:24px;margin:2px 0 0}
-.brand-mini{font-size:13px}
-.steps div{padding-top:7px;padding-bottom:7px}
+.brand-mini{font-size:15px}
+.steps div{min-height:44px;padding-top:5px;padding-bottom:5px}
 }
 
 /* ---- The inner display open sideways (951 x 585): a book. Two pages side by side, the gutter on the fold ---- */

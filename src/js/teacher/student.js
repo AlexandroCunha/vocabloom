@@ -24,7 +24,7 @@ async function showStudentScreen(stage, onBack) {
   if (!panel.isConnected) return;
   if (!shop.studentMode) {
     stage.innerHTML = '<section class="panel"><h2>Student mode</h2><p>Student mode is not open yet. Your teacher can send you worksheets to practise with.</p>'
-      + '<div class="btns"><button class="ghost" id="st-back">Back</button></div></section>';
+      + '<div class="btns"><a class="button-link" href="#review">Open my review deck</a><button class="ghost" id="st-back">Back</button></div></section>';
     $('#st-back').onclick = onBack;
     return;
   }

@@ -141,6 +141,7 @@ teacher/help.js        withdraw, terminate or get a lost code without logging in
 teacher/upload.js      step 1, and the question before a long PDF
 teacher/review.js      step 2
 teacher/share.js       step 3: link, short link, QR code
+teacher/sample.js      the question to try on the first screen
 teacher/offers.js      first screen, plans and order page
 teacher/student.js     student mode
 teacher/account.js     My plan: contracts, team codes, branding
