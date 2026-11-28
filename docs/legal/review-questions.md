@@ -24,8 +24,8 @@ Give the reviewer this list with [`legal-basis.md`](legal-basis.md) and the four
 
 13. Are the roles correct for individual teachers, schools and student plans?
 14. Is each legal basis correct, above all for students? Can a processor's agreement be accepted with a box?
-15. [`providers.md`](providers.md) has each provider's company, role, place, agreement, safeguard and how long it keeps data. Is this enough, and do we need transfer assessments? **What should we do about data that went through Vercel on a trial plan?** Is it acceptable that Resend keeps access codes for 30 days in the United States, and that Upstash encrypts stored data only with the Prod Pack or Enterprise? Is the list of other processors complete? Does the operator's Gmail need to change?
-16. How long may we keep orders, declarations in the mailbox, hashes for the trial (2 years) and balances (800 days)?
+15. [`providers.md`](providers.md) has each provider's company, role, place, agreement, safeguard and how long it keeps data. Is this enough, and do we need transfer assessments? **What should we do about data that went through Vercel on a trial plan?** Is it acceptable that Resend keeps access codes for 30 days in the United States, and that Upstash encrypts stored data only with the Prod Pack or Enterprise? Is the list of other processors complete? The operator decided to keep the free Gmail account, which has no data processing agreement. Is that acceptable, or is a paid plan with an agreement needed before sales open? If not, what are Google's role and the safeguard for transfers? What should we do about earlier messages?
+16. Are the periods in the privacy notice correct for orders, what buyers confirm, messages in the mailbox, hashes for the trial (2 years) and balances (800 days)?
 17. Is the storage on devices strictly necessary in each case?
 18. Is the impact assessment for student mode enough? Must the Data Protection Commission be consulted?
 19. Is a data protection officer needed? Are the record of processing and the breach plan complete?

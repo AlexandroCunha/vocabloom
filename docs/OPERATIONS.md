@@ -74,6 +74,6 @@ This is an extra service without an online price. Agree the price and the work f
 |---|---|
 | Every day | The operator's mailbox, and failed events in Stripe |
 | Every week | Backup, AI cost, Vercel logs, refunds that are due |
-| Every month | Failed and disputed payments, and the limits |
+| Every month | Failed and disputed payments, and the limits. Delete mailbox messages that are past the periods in the privacy notice |
 | Every three months | Test a restore, check who can open each account, and go through `legal/providers.md` again |
-| Every year | Legal pages, record of processing, impact assessment, breach plan, and the date in `security.txt` |
+| Every year | Records in Stripe and the mailbox that are past the periods in the privacy notice, legal pages, record of processing, impact assessment, breach plan, and the date in `security.txt` |

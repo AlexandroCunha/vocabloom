@@ -49,7 +49,7 @@ The shared database (Upstash) is needed too, on a paid plan. Upstash can delete 
 ## Stripe
 
 1. **Account:** check that it can take payments and send payouts. Set the public name (Vocabloom), the statement descriptor (VOCABLOOM), the support contact, and the links to the terms and the privacy notice.
-2. **Webhook:** `https://vocabloom.io/api/stripe-webhook`, with these events:
+2. **Webhook:** `https://vocabloom.io/api/stripe-webhook`, for your account, with snapshot payloads and API version `2025-08-27.basil`. This is the same series as the version in `lib/stripe.js`. Select these events:
    - `checkout.session.completed`, `checkout.session.async_payment_succeeded`
    - `invoice.paid`, `invoice.upcoming`
    - `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.trial_will_end`

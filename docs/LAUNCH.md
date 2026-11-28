@@ -6,7 +6,7 @@ The 53 points of the review of 28 November 2026, in the same order.
 - **Draft:** written, but it needs your facts or a review.
 - **You:** only you can do it.
 
-**Do this now:** publish the AI note. **vocabloom.io does not have the new version yet**, and point 19 may have a date of 2 December 2026.
+**This version was published on vocabloom.io on 28 November 2026, with sales closed.** **Do this now:** convert a real worksheet there, and check its machine-readable AI note (point 19).
 
 Nothing can be sold yet. `node scripts/admin.js check` lists the settings and the gaps in the legal pages.
 
@@ -37,7 +37,7 @@ Nothing can be sold yet. `node scripts/admin.js check` lists the settings and th
 | 16 | Age and acceptance of the terms | **Done.** An empty box. The age is declared, not verified |
 | 17 | Log out | **Done** |
 | 18 | Data access and deletion | **Done** (`show`, `delete`). Stripe, Resend, mailbox and backups by hand |
-| 19 | Marking of AI content | **Draft.** A visible note at the end of every interactive page and printed worksheet, and a machine-readable note in new worksheets. On 28 November 2026 the operator said that this marking is enough. No legal advice about it is recorded here. **It is not on vocabloom.io until this version is published.** The live version only says that hints and explanations may be written with AI, and has no machine-readable note. **The date may be 2 December 2026** |
+| 19 | Marking of AI content | **Draft.** A visible note at the end of every interactive page and printed worksheet, and a machine-readable note in new worksheets. On 28 November 2026 the operator said that this marking is enough. No legal advice about it is recorded here. The visible note has been on vocabloom.io since 28 November 2026. **The machine-readable note still has to be checked there with a real conversion. The date may be 2 December 2026** |
 
 ## 3. Functions needed to sell
 
@@ -62,12 +62,12 @@ Nothing can be sold yet. `node scripts/admin.js check` lists the settings and th
 
 | # | Point | Status |
 |---|---|---|
-| 34 | Stripe | **You.** Steps in `PAYMENTS.md`. `scripts/stripe-test-setup.js` creates the test prices |
-| 35 | Resend | **You.** Check the domain and that tracking is off, choose a plan (Free allows 100 e-mails a day), and create the key. **Decide how to protect the codes**, because Resend keeps the text of e-mails for 30 days |
-| 36 | Vercel | **The paid Pro plan is active, and AI training is off** (both seen in Vercel on 28 November 2026). Observability Plus is on, so the privacy notice says that logs are kept for up to 30 days. Update the legal pages if this changes. **You:** add the settings. Keep live keys for the end. **Before testing payments, give Preview its own database:** Preview and Production now share `vocabloom-redis`. **Before selling, choose a paid Upstash plan:** this one is Free, "for trying out things" (500,000 commands a month, 250 MB, one database). **Upstash can delete a free database after one week without requests.** If the database stops answering, customers cannot log in. |
-| 37 | Anthropic | **You.** Set a monthly spend limit |
+| 34 | Stripe | **Partly done.** On 28 November 2026 the live webhook was created, and the live settings were saved in Vercel, for Production only. A request without a signature now gets 400. **The key, the signing secret and the portal link have not been tested.** **You:** the other steps in `PAYMENTS.md`. `scripts/stripe-test-setup.js` creates the test prices |
+| 35 | Resend | **Account set up, as the operator said on 28 November 2026.** This is what was checked: On 28 November 2026 vocabloom.io was verified, and a key that can only send for it was saved in Vercel. One test of the public form on the site sent both e-mails. Resend showed them as delivered, and they arrived in the inbox. The other e-mails, and attachments, have not been tested. Tracking and the plan were not checked separately (Free allows 100 e-mails a day). **Decide how to protect the codes**, because Resend keeps the text of e-mails for 30 days |
+| 36 | Vercel | **The paid Pro plan is active, and AI training is off** (both seen in Vercel on 28 November 2026). Observability Plus is on, so the privacy notice says that logs are kept for up to 30 days. Update the legal pages if this changes. The eight live settings were saved for Production on 28 November 2026, and the site was deployed again. **Sales now depend only on the legal pages: if pages without gaps and draft notes are published, the teacher plan and the packs go on sale at once.** Do the tests and everything else that must be ready first. **Before testing payments, give Preview its own database.** Preview and Production still share `vocabloom-redis`. On 28 November 2026 `vocabloom-redis-test` was created (Free, Dublin), but it is **not connected to any project**. Next: remove only Preview from `vocabloom-redis`, connect the test database only to Preview, and deploy Preview again. Upstash can delete the test database after one week without requests. **The database is on the paid Pay As You Go plan since 28 November 2026.** It costs US$0.20 for 100,000 commands, plus tax and fees. Vercel shows Dublin as its main region, no read regions, and eviction, automatic upgrade and Prod Pack off. Watch the cost. **Upstash can delete a paid database after three months without requests.** If the database stops answering, customers cannot log in. |
+| 37 | Anthropic | **Account set up, as the operator said on 28 November 2026.** This is what was checked: On 28 November 2026 it had a monthly spend limit of US$50, and an e-mail alert at US$25 was added. If the limit is reached or the credit runs out, conversions can stop, also for customers who have paid. Review both as sales grow. The credit, the automatic top-ups and the account of the key in Vercel were not checked separately. A real conversion can help to check the key |
 | 38 | GitHub | **No change needed** for `main`, which is already protected. A pull request to `main` is needed to publish |
-| 39 | Agreements with providers | **Draft.** `legal/providers.md` has the companies, roles, places, safeguards and sources. You: follow its checklist, save the agreements, and **move from free Gmail to a business mailbox** |
+| 39 | Agreements with providers | **Draft.** `legal/providers.md` has the companies, roles, places, safeguards and sources. You: follow its checklist, save the agreements, and **ask the reviewer about Gmail**. The operator decided to keep the free account, which has no agreement. The gap about transfers of its messages is still open |
 | 40 | Business | **You.** See `legal/sole-trader-ireland.md`. The record of processing and the breach plan are **drafts** |
 
 ## 5. Legal pages
@@ -83,7 +83,7 @@ Nothing can be sold yet. `node scripts/admin.js check` lists the settings and th
 | 47 | Buttons, information before buying, accessibility | **Draft.** The buttons use the words of the directives. **Review Stripe's own button and accessibility** |
 | 48 | Metadata, UK references, draft notes | **Done**, except the draft notes. They stay until the review. Metadata is now **removed** before the AI reads a PDF |
 
-The privacy notice on vocabloom.io today is **older and has gaps**. Publishing replaces it. The draft notes do not stop publishing, but they do stop sales.
+The legal pages have been on vocabloom.io since 28 November 2026, with their gaps and draft notes. **These keep sales closed.**
 
 ## 6. Offers
 
@@ -104,7 +104,7 @@ The privacy notice on vocabloom.io today is **older and has gaps**. Publishing r
 ## Order
 
 1. **Now:** ask about point 19. Finish 42. Start the agreements (39) and the review (45 to 47).
-2. **Publish with sales closed:** fill the gaps, merge the pull request to `main`, and check the site. An unsigned request to the webhook must get 503 (`PAYMENTS.md`).
+2. **Publish with sales closed: done on 28 November 2026.** The pages, the closed shop and the webhook (503 for an unsigned request) were checked on the site. A real conversion was not. Still to do: fill the gaps. `www.vocabloom.io` has no certificate yet. To fix it, add it in Vercel and redirect it to `vocabloom.io`.
 3. **Test** (33) in test mode, with its own database.
 4. **Open sales:** remove the draft notes after the review, make the first backup, and add the live settings. Start with teacher and packs. Add school plans after their agreement is reviewed.
 5. **Last:** student mode, when every condition is met.
