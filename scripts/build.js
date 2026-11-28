@@ -65,6 +65,7 @@ const SCRIPTS = [
   'js/teacher/upload.js',
   'js/teacher/review.js',
   'js/teacher/share.js',
+  'js/teacher/offers.js',
   'js/teacher/teacher.js',
   'js/main.js'
 ];

@@ -18,5 +18,6 @@ function startTeacher() {
       window.scrollTo(0, 0);
     }
   };
-  nav.go(1);
+  // Who is using it comes first; the upload step opens from the plans, with a school access code.
+  showStartScreen($('#stage'), () => nav.go(1));
 }
