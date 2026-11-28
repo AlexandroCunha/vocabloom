@@ -44,7 +44,7 @@ Never put a key in the code, a chat or a screenshot. Use live keys **only for Pr
 | `STUDENT_MODE` | `1` only when every condition is met |
 | `PUBLIC_URL` | Only if the site is not `https://vocabloom.io`. Always set it for Preview |
 
-The shared database (Upstash) is needed too.
+The shared database (Upstash) is needed too, on a plan that is meant for production. Keep eviction off and every region in the EU. `eu-west-2` is London, which is not in the EU. Watch the use in Vercel.
 
 ## Stripe
 

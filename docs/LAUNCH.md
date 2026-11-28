@@ -62,7 +62,7 @@ Nothing can be sold yet. `node scripts/admin.js check` lists the settings and th
 |---|---|---|
 | 34 | Stripe | **You.** Steps in `PAYMENTS.md`. `scripts/stripe-test-setup.js` creates the test prices |
 | 35 | Resend | **You.** Check the domain, switch off tracking, create the key |
-| 36 | Vercel | **You.** Add the settings. Keep live keys for the end |
+| 36 | Vercel | **You.** Add the settings. Keep live keys for the end. **Before testing payments, give Preview its own database:** Preview and Production now share `vocabloom-redis`. **Before selling, choose a paid Upstash plan:** this one is Free, "for trying out things" (500,000 commands a month, 250 MB, one database). If the database stops answering, customers cannot log in. Vercel also suggested turning on 2FA, and the team was on a Pro trial, so check the plan you need after it |
 | 37 | Anthropic | **You.** Set a monthly spend limit |
 | 38 | GitHub | **No change needed** for `main`, which is already protected. A pull request to `main` is needed to publish |
 | 39 | Agreements with providers | **You.** Anthropic, Vercel, Upstash, Stripe, Resend, and Google for the mailbox |
@@ -75,7 +75,7 @@ Nothing can be sold yet. `node scripts/admin.js check` lists the settings and th
 | 41 | Address, with town and Eircode | **Done.** It is in `lib/legal.js`, the legal pages and every e-mail. A change must be made in all of them, and the old address stays in this repository's history |
 | 42 | CRO number and VAT | **You.** Ask an accountant about VAT first: buying services from abroad can require registration, whatever your sales (`legal/sole-trader-ireland.md`) |
 | 43 | No renewal for school plans, and 30 days' notice | **Draft.** The terms say both, and school plans do not renew. The operator confirmed both. A reviewer still has to check the 30 days |
-| 44 | Upstash region | **You** |
+| 44 | Upstash region | **Done.** On 28 November 2026, Vercel showed the primary region `dub1` (Dublin), no read regions, and eviction off. If this changes, update the legal pages. The agreement (39) is still needed |
 | 45 | Roles, legal bases, transfers, liability, how long data is kept | **Draft.** Questions in `legal/review-questions.md` |
 | 46 | Model withdrawal form, and a full confirmation of the contract | **Draft.** The form is in section 9 of the terms, and the e-mail has a copy of the terms. Needs a review |
 | 47 | Buttons, information before buying, accessibility | **Draft.** The buttons use the words of the directives. **Review Stripe's own button and accessibility** |
@@ -101,7 +101,7 @@ The privacy notice on vocabloom.io today is **older and has gaps**. Publishing r
 
 ## Order
 
-1. **Now:** ask about point 19. Finish 42 and 44. Start the agreements (39) and the review (45 to 47).
+1. **Now:** ask about point 19. Finish 42. Start the agreements (39) and the review (45 to 47).
 2. **Publish with sales closed:** fill the gaps, merge the pull request to `main`, and check the site. An unsigned request to the webhook must get 503 (`PAYMENTS.md`).
 3. **Test** (33) in test mode, with its own database.
 4. **Open sales:** remove the draft notes after the review, make the first backup, and add the live settings. Start with teacher and packs. Add school plans after their agreement is reviewed.
