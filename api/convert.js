@@ -21,6 +21,8 @@ const { storeFor } = require('../lib/store');
 const { createLimiter, createDailyBudget } = require('../lib/limits');
 const { authenticate } = require('../lib/access');
 const { readCached, writeCached } = require('../lib/cache');
+const { findCustomerByKey } = require('../lib/customers');
+const { reserveQuota } = require('../lib/quota');
 
 function readDemoWorksheet() {
   const file = path.join(__dirname, '..', 'public', 'demo.json');
@@ -37,6 +39,13 @@ function respondWithDemo(res) {
 
 /** The server cannot convert: no API key, or it would be open to everyone on the live site. */
 const isMisconfigured = config => !config.apiKey || (config.production && !config.requireCode);
+
+const QUOTA_MESSAGES = Object.freeze({
+  day: 'You have used today\'s conversions. Try again tomorrow.',
+  month: 'You have used all the conversions of this month.',
+  year: 'You have used all the conversions of this year.',
+  credits: 'You have used all the conversions in this pack.'
+});
 
 /** Recording usage must never lose a worksheet that has already been paid for. */
 const bestEffort = promises => Promise.allSettled(promises);
@@ -75,14 +84,25 @@ function createHandler(deps = {}) {
       if (cached) return sendJson(res, 200, { worksheet: cached, cached: true });
     }
 
-    // Is there a place left in today's budget? A shared code counts against the school total only.
+    // A paid customer can use what they bought. The live record is read, not the copy in the session,
+    // because a renewal starts a new period.
+    let quota = null;
+    if (teacher.customerKey) {
+      const record = await findCustomerByKey(store, teacher.customerKey, now());
+      if (!record) return sendJson(res, 401, { error: 'Wrong or missing access code.' });
+      quota = await reserveQuota(store, teacher.customerKey, record, now());
+      if (!quota.allowed) return sendJson(res, 403, { error: QUOTA_MESSAGES[quota.scope] });
+    }
+
+    // Is there a place left in today's budget? A paid customer is limited by what they bought, and a shared code counts against the school total only.
     // The place is taken before the paid call, so requests that arrive together cannot all use the last one.
     const budget = createDailyBudget(store, { now });
     const room = await budget.reserve(teacher.name, {
-      perTeacher: teacher.shared ? 0 : config.dailyLimitPerTeacher,
+      perTeacher: teacher.shared || teacher.customerKey ? 0 : config.dailyLimitPerTeacher,
       total: config.dailyLimitTotal
     });
     if (!room.allowed) {
+      if (quota) await quota.release();
       const message = room.scope === 'teacher'
         ? 'You have reached your daily limit of conversions. Try again tomorrow.'
         : 'The school has reached its daily limit of conversions. Try again tomorrow.';
@@ -96,7 +116,10 @@ function createHandler(deps = {}) {
     } catch (error) {
       // "No exercises" and "too long" (422) mean the AI did read the PDF, so the place stays used. A provider
       // that is down or busy (502, 503), or any unexpected failure, did no paid work: the place is given back.
-      if (!(error instanceof ConversionError) || error.status !== 422) await room.release();
+      if (!(error instanceof ConversionError) || error.status !== 422) {
+        await room.release();
+        if (quota) await quota.release();
+      }
       if (!(error instanceof ConversionError)) throw error;
       sendJson(res, error.status, { error: error.publicMessage });
     }
