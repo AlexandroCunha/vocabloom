@@ -35,7 +35,7 @@
   <li><strong>Short links and QR codes (optional storage, teachers choose).</strong> Only if a teacher presses <em>Create short link and QR code</em>, a copy of that worksheet is kept for 90 days so the link can be short. When a student opens a short link, the phone asks our server for that worksheet, so the server and the hosting provider see that request (link, IP address and time). Normal links do not do this.</li>
   <li><strong>Usage counters.</strong> To stop abuse and control costs, the server counts requests, wrong access codes and conversions per day (in the shared storage if there is one, otherwise in the server&rsquo;s memory). Counters are labelled with a keyed hash of the visitor&rsquo;s IP address, never the address itself, and for conversions with the name the school gave to that teacher&rsquo;s code. They expire after at most two days.</li>
   <li><strong>Login (teachers and schools).</strong> You type your school&rsquo;s code once to log in. The code itself is not saved in your browser. Your browser tab keeps a login token (session storage) and sends it with each request. The server keeps only a keyed hash of the token and deletes it when you log out or after 14 days.</li>
-  <li><strong>Plans and subscriptions (when paid plans are live).</strong> For a paid customer the server keeps the plan, its validity and any credits, under a hash of the access code. It holds no name or e-mail address. Payments are handled by a payment provider, which receives what it needs to take the payment and send the receipt. [Update this item when the payment provider and any e-mail provider are connected.]</li>
+  <li><strong>Plans and subscriptions.</strong> You pay on a page run by Stripe. Your card details never reach our server. Stripe tells our server that you paid and gives it your e-mail address, which we use to send your access code and do not store. If you withdraw, we read the address from Stripe again to confirm it. For each paid customer, the server keeps the plan, its dates, any credits, the number of conversions used, and Stripe&rsquo;s order and subscription numbers, under a hash of the access code. These numbers link the record to your details in Stripe.</li>
   <li><strong>Hosting logs.</strong> Our hosting provider (Vercel) may record technical data such as IP address and time of each request, for security and to keep the service running.</li>
 </ul>
 <p>Vocabloom never receives a student&rsquo;s name, answers, score, review deck or reading history.</p>
@@ -79,6 +79,10 @@
   <tr><td>Usage counters</td><td>At most 2 days</td></tr>
   <tr><td>Login token</td><td>Until logout, or 14 days</td></tr>
   <tr><td>Customer record (paid plans)</td><td>Until the subscription or validity ends, plus 30 days</td></tr>
+  <tr><td>Link between a Stripe order and a customer record</td><td>90 days</td></tr>
+  <tr><td>Link between a Stripe subscription and a customer record</td><td>400 days after the last paid renewal</td></tr>
+  <tr><td>Conversions used by a paid customer</td><td>Up to 800 days, depending on the plan</td></tr>
+  <tr><td>Payment and invoice records in Stripe</td><td>As long as tax law requires [confirm: normally 6 years in Ireland]</td></tr>
   <tr><td>Hosting logs</td><td>Up to 1 day, depending on the hosting plan</td></tr>
   <tr><td>On a student&rsquo;s device</td><td>Until the student deletes it, or clears the browser&rsquo;s site data</td></tr>
 </table>
@@ -88,8 +92,8 @@
   <li><strong>AI provider:</strong> Anthropic receives the PDF during a conversion. Anthropic is based in the United States.</li>
   <li><strong>Hosting provider:</strong> Vercel receives technical request data. Server functions run in Dublin, Ireland; pages are delivered through its global network.</li>
   <li><strong>Storage provider:</strong> Upstash keeps the converted worksheets, short links and usage counters described above. Region: Dublin, Ireland. [Confirm the region.]</li>
-  <li><strong>Payment provider (planned):</strong> takes the payment for paid plans and handles VAT and receipts. [Name it when it is connected.]</li>
-  <li><strong>E-mail provider:</strong> Resend sends access codes and renewal notices. Its data location and processing agreement are to be confirmed before it is connected.</li>
+  <li><strong>Payment provider:</strong> Stripe takes the payment for paid plans. It receives your name, e-mail address, billing and payment details. [Confirm the Stripe company, its role and the transfer safeguards.]</li>
+  <li><strong>E-mail provider:</strong> Resend sends the access codes and the withdrawal confirmations, so it receives your e-mail address and the text of those e-mails. [Confirm its data location and processing agreement.]</li>
 </ul>
 <p>Each of them processes data under a written agreement. The school, or the operator, should keep a copy of each agreement.</p>
 
@@ -104,7 +108,7 @@
 <p>Contact alexandrocunha4@gmail.com to use these rights. Students under the age in the table above can be helped by a parent or guardian. Where the school is the controller, a request may be passed to the school, which must answer it.</p>
 
 <h2>Changes to this notice</h2>
-<p>When the paid plans, the payment provider or the e-mail provider are connected, this notice will be updated and the date at the top changed.</p>
+<p>When the way we use data changes, this notice will be updated and the date at the top changed.</p>
 
 <p><a href="/">Back to Vocabloom</a> &middot; <a href="terms.html">Terms of use and licence</a></p>
 </main>

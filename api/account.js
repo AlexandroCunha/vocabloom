@@ -3,7 +3,7 @@
  * GET  /api/account   -> { account }: what this customer has, and what they can still do.
  * POST /api/account   body { action: "cancel" | "withdraw" } -> { account, message }
  *
- *   cancel    stops the renewal of a subscription. Access continues until the end of the month.
+ *   cancel    stops the renewal of a subscription, in Stripe too. Access continues until the end of the paid period.
  *   withdraw  withdraws from the contract within the 14-day cooling-off period. Access ends at once and a refund is due.
  *
  * Replies never contain the code, the stored hash or anything about a student.
@@ -20,6 +20,8 @@ const {
   cancelSubscription,
   withdrawFromContract
 } = require('../lib/customers');
+const { stopRenewal, StripeError } = require('../lib/stripe');
+const { settleWithdrawal } = require('../lib/payments');
 
 const ACTIONS = Object.freeze(['cancel', 'withdraw']);
 
@@ -39,7 +41,7 @@ const ACTION_ERRORS = Object.freeze({
 });
 
 /**
- * `deps` exists for tests: a store and the clock can be replaced.
+ * `deps` exists for tests: the store, the settings, fetch and the clock can be replaced.
  */
 function createHandler(deps = {}) {
   return async function handler(req, res) {
@@ -47,7 +49,7 @@ function createHandler(deps = {}) {
       return sendJson(res, 405, { error: 'Use GET to read your account or POST to change it.' }, { Allow: 'GET, POST' });
     }
 
-    const config = readConfig();
+    const config = deps.config || readConfig();
     const store = deps.store || storeFor(config);
     const now = deps.now ? deps.now() : Date.now();
     const client = hashClient(clientIp(req, { trustPlatformHeaders: config.trustPlatformHeaders }), config.clientSecret);
@@ -69,18 +71,26 @@ function createHandler(deps = {}) {
 
     try {
       if (action === 'cancel') {
-        const record = await cancelSubscription(store, teacher.customerKey, now);
+        const record = await cancelSubscription(store, teacher.customerKey, now, async current => {
+          const subscriptionId = current.stripe && current.stripe.subscriptionId;
+          if (subscriptionId) await stopRenewal(config, subscriptionId, deps.fetch);
+        });
         return sendJson(res, 200, {
           account: customerAccountView(record, now),
           message: 'Your renewal is cancelled. You keep access until ' + record.validUntil + '.'
         });
       }
       const record = await withdrawFromContract(store, teacher.customerKey, now);
+      if (record.stripe) await settleWithdrawal(record, { config, fetch: deps.fetch, now });
       return sendJson(res, 200, {
         account: customerAccountView(record, now),
         message: 'You have withdrawn from your contract and your access has ended. A refund is due to you, and it will be paid to your original payment method.'
       });
     } catch (error) {
+      if (error instanceof StripeError) {
+        console.error('A renewal could not be stopped: ' + error.message);
+        return sendJson(res, 502, { error: 'We could not stop the renewal, so nothing has changed. Please try again, or write to us.' });
+      }
       const [status, message] = ACTION_ERRORS[error.code] || [];
       if (!status) throw error;
       return sendJson(res, status, { error: message });

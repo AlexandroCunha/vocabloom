@@ -1,5 +1,5 @@
 /* My plan: what the customer has, and the two actions the terms describe.
- *   "Terminate the contract here" stops the renewal; access continues until the end of the month.
+ *   "Terminate the contract here" stops the renewal; access continues until the end of the paid period.
  *   The withdrawal button is shown only within the 14-day cooling-off period. The server checks both. */
 
 const PLAN_NAMES = {
@@ -50,7 +50,7 @@ function renderAccountView(stage, account, onBack, note) {
   $('#acc-back').onclick = onBack;
   if (account.canCancel) {
     $('#acc-cancel').onclick = () => {
-      $('#acc-confirm').innerHTML = '<p class="sub">This stops the renewal. You keep access until the end of this month.</p>'
+      $('#acc-confirm').innerHTML = '<p class="sub">This stops the renewal. You keep access until the end of the period you have paid for.</p>'
         + '<div class="btns"><button id="acc-cancel-go">Confirm: stop the renewal</button></div>';
       $('#acc-cancel-go').onclick = () => runAccountAction(stage, onBack, 'cancel');
     };
