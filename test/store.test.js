@@ -159,3 +159,13 @@ test('a broken Redis setting falls back to memory and says why', async () => {
   const half = createStore({ redisUrl: 'https://example.upstash.io', redisToken: '' }, { log: () => {} });
   assert.equal(half.persistent, false);
 });
+
+test('redis: release takes one back, keeps the expiry, and never leaves a counter without one', () => withFakeRedis(async ({ fake, url, token }) => {
+  const redis = createRedisBackend({ url, token });
+  await redis.hit('vb:r', 60);
+  await redis.hit('vb:r', 60);
+  await redis.release('vb:r');
+  assert.deepEqual(await redis.peek('vb:r'), { count: 1, ttl: 60 });
+  await redis.release('vb:never');
+  assert.equal(fake.data.has('vb:never'), false, 'no counter without an expiry is left behind');
+}));

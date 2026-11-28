@@ -62,7 +62,7 @@ function createHandler(deps = {}) {
     }
     const config = readConfig();
     const store = deps.store || storeFor(config);
-    const client = hashClient(clientIp(req), config.clientSecret);
+    const client = hashClient(clientIp(req, { trustPlatformHeaders: config.trustPlatformHeaders }), config.clientSecret);
     return req.method === 'GET' ? open(req, res, config, store, client) : create(req, res, config, store, client);
   };
 }

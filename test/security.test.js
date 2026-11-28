@@ -30,9 +30,24 @@ test('client fingerprints are stable, secret-dependent and never contain the add
   assert.doesNotMatch(a, /203/);
 });
 
-test('client address comes from x-forwarded-for when present', () => {
-  assert.equal(clientIp({ headers: { 'x-forwarded-for': '1.2.3.4, 5.6.7.8' } }), '1.2.3.4');
-  assert.equal(clientIp({ headers: {}, socket: { remoteAddress: '::1' } }), '::1');
+test('outside Vercel the client address is the socket address, whatever headers the client sends', () => {
+  assert.equal(clientIp({ headers: { 'x-forwarded-for': '1.2.3.4, 5.6.7.8' }, socket: { remoteAddress: '::1' } }), '::1');
+  assert.equal(clientIp({ headers: { 'x-vercel-forwarded-for': '1.2.3.4' }, socket: { remoteAddress: '::1' } }), '::1');
+});
+
+test('on Vercel the platform address is used, and a forged x-forwarded-for changes nothing', () => {
+  const request = forged => ({
+    headers: { 'x-vercel-forwarded-for': '203.0.113.9', 'x-forwarded-for': forged },
+    socket: { remoteAddress: '10.0.0.1' }
+  });
+  const options = { trustPlatformHeaders: true };
+  assert.equal(clientIp(request('192.0.2.1'), options), '203.0.113.9');
+  assert.equal(clientIp(request('192.0.2.2'), options), '203.0.113.9');
+});
+
+test('on Vercel without the platform header, the socket address is used, never a forged one', () => {
+  const request = { headers: { 'x-forwarded-for': '192.0.2.1' }, socket: { remoteAddress: '10.0.0.1' } };
+  assert.equal(clientIp(request, { trustPlatformHeaders: true }), '10.0.0.1');
 });
 
 test('vercel.json sends the same security headers as the code', () => {
