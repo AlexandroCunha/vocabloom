@@ -34,7 +34,7 @@ The listen buttons use the voices built into the student's phone or browser, and
 - **Controller:** the school using Vocabloom (decides why and how data is used).
 - **Processors:** the AI provider (receives PDFs), the hosting provider (receives request logs) and, if the database is switched on, the storage provider (keeps cached worksheets, short links and counters). Each needs a **data processing agreement** (Art. 28).
 - If you run Vocabloom for several schools, you may be a processor for them. Agree this in writing.
-- **Planned with the paid plans:** a payment provider (in the EU) and an e-mail provider that sends access codes. Each needs a processing agreement before it is connected.
+- **Payment provider (Stripe) and e-mail provider (Resend):** each needs a processing agreement before it is connected. Resend sends the access codes, so confirm where it processes the data, and the transfer safeguards if it is outside the EEA.
 
 ## 3. Checklist before using it with students
 
