@@ -4,7 +4,7 @@ const PRINT_STYLE = 'body{font:12pt/1.5 Georgia,serif;color:#000;margin:2cm}h1{f
   + 'li{margin:0 0 10pt;break-inside:avoid}.line{border-bottom:1px solid #000;height:20pt}.passage,.bank{border:1px solid #999;padding:8pt;white-space:pre-line}'
   + '.who{display:flex;justify-content:space-between}.small{font-size:9pt}';
 
-const AI_NOTE = 'This worksheet was made with the help of AI and checked by a teacher.';
+const PRINT_AI_NOTE = 'This worksheet was created with AI and may contain mistakes.';
 
 function printableItemHtml(section, item, choices, withAnswers) {
   const lines = count => new Array(count).fill('<div class="line"></div>').join('');
@@ -29,7 +29,7 @@ function printableHtml(worksheet, withAnswers) {
       + (section.wordBank.length && !withAnswers ? '<p class="bank">' + section.wordBank.map(esc).join(' &middot; ') + '</p>' : '')
       + (section.type === 'match' && !withAnswers ? '<p class="bank">' + (index.matchOptions[sectionIndex] || []).map(esc).join(' &middot; ') + '</p>' : '')
       + '<ol>' + section.items.map(item => printableItemHtml(section, item, null, withAnswers)).join('') + '</ol>').join('')
-    + '<p class="small">' + (maker ? esc(maker) + '. ' : '') + (worksheet.aiAssisted ? AI_NOTE : '') + '</p>';
+    + '<p class="small">' + (maker ? esc(maker) + '. ' : '') + PRINT_AI_NOTE + '</p>';
 }
 
 function printablePage(worksheet, withAnswers) {

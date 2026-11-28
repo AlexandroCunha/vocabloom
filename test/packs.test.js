@@ -44,7 +44,8 @@ test('a worksheet shows its own brand, and a white label never hides the AI note
   const plain = page({ ...WORKSHEET, brand: { plain: true, name: 'My School', colour: '#123456' } });
   assert.doesNotMatch(plain, /Vocabloom|logo/);
   assert.match(plain, /style="background:#123456"[\s\S]*My School/);
-  assert.match(plain, /privacy\.html[\s\S]*written with the help of AI/);
+  assert.match(plain, /privacy\.html[\s\S]*created with AI and may contain mistakes\.<\/p><\/div>$/);
+  assert.match(page({ title: 'An old link', sections: [] }), /created with AI/, 'links made before this note have it too');
   assert.doesNotMatch(page({ ...WORKSHEET, brand: { plain: true } }), /Vocabloom|brand-mini/);
   assert.match(page({ ...WORKSHEET, brand: { name: 'My School' } }), /Made with Vocabloom/, 'a name alone does not remove it');
 });
@@ -52,7 +53,8 @@ test('a worksheet shows its own brand, and a white label never hides the AI note
 test('the AI note is machine-readable in links, short links and printed pages, and old links do not change', () => {
   assert.match(f.slimJSON(f.normaliseWorksheet(WORKSHEET)), /"aiAssisted":true/);
   assert.equal(normalize({ ...WORKSHEET }).aiAssisted, true);
-  assert.match(f.printablePage(f.normaliseWorksheet(WORKSHEET), false), /<meta name="ai-assisted" content="true">[\s\S]*with the help of AI/);
+  assert.match(f.printablePage(f.normaliseWorksheet(WORKSHEET), false), /<meta name="ai-assisted" content="true">[\s\S]*created with AI/);
+  assert.match(f.printablePage(f.normaliseWorksheet({ title: 'T', sections: [] }), true), /created with AI/);
   const old = f.slimJSON(f.normaliseWorksheet({ title: 'T', sections: [] }));
   assert.doesNotMatch(old, /aiAssisted|brand/, 'the saved answers of old worksheets are found by this text');
 });

@@ -85,8 +85,11 @@ test('the privacy notice describes the optional server storage and everything ke
   assert.doesNotMatch(text, /there is no database/i, 'optional storage exists now, so the notice must not claim there is no database');
 });
 
-test('student pages tell students that hints may be written with AI', () => {
-  assert.match(fs.readFileSync(path.join(SRC, 'js/player/markup.js'), 'utf8'), /may be written with the help of AI/);
+test('every interactive page says at the end that it was created with AI, in small but readable text', () => {
+  const markup = fs.readFileSync(path.join(SRC, 'js/player/markup.js'), 'utf8');
+  assert.match(markup, /PAGE_AI_NOTE = 'This page was created with AI and may contain mistakes\.'/);
+  assert.match(markup, /<p class="ai-note">' \+ PAGE_AI_NOTE \+ '<\/p><\/div>';/, 'it is always there, and it comes last');
+  assert.match(fs.readFileSync(path.join(SRC, 'styles/03-player.css'), 'utf8'), /\.ai-note\{[^}]*font-size:12px;color:var\(--text\)/);
 });
 
 test('functions run in an EU region (Dublin)', () => {

@@ -35,7 +35,7 @@ Nothing can be sold yet. `node scripts/admin.js check` lists the settings and th
 | 16 | Age and acceptance of the terms | **Done.** An empty box. The age is declared, not verified |
 | 17 | Log out | **Done** |
 | 18 | Data access and deletion | **Done** (`show`, `delete`). Stripe, Resend, mailbox and backups by hand |
-| 19 | Marking of AI content | **Draft.** Visible and machine-readable. **Ask now if Article 50 applies: the date may be 2 December 2026** |
+| 19 | Marking of AI content | **Draft.** A visible note at the end of every interactive page and printed worksheet, and a machine-readable note in new worksheets. **A visible note alone may not be enough.** **Ask now if Article 50 applies: the date may be 2 December 2026** |
 
 ## 3. Functions needed to sell
 

@@ -91,6 +91,9 @@ function sectionHtml(section, sectionIndex, index, view) {
     + wordBank + cards + '</div>';
 }
 
+/** At the end of every interactive page, whatever the plan, the brand or the age of the link. */
+const PAGE_AI_NOTE = 'This page was created with AI and may contain mistakes.';
+
 /** The top of a worksheet: the school's own name and colour, when it has them. */
 function heroHtml(worksheet, links) {
   const brand = worksheet.brand || {};
@@ -115,5 +118,5 @@ function playerHtml(worksheet, index, view) {
     + '<div class="final" id="final" aria-live="polite"><div class="big" id="fscore"></div><div id="fdetail" style="margin:4px 0;font-size:14px"></div><div id="fmsg"></div><div class="next" id="fnext"></div></div>'
     + '<div id="mist"></div><div id="prac"></div><div id="deck"></div>'
     + '<div class="actions"><button class="sec" data-act="reset">Start over</button>' + (hasScore ? '<button data-act="all">Check all</button>' : '') + '</div>'
-    + '<p class="foot">' + footLinks + '<br>Hints and explanations may be written with the help of AI.</p></div>';
+    + '<p class="foot">' + footLinks + '</p><p class="ai-note">' + PAGE_AI_NOTE + '</p></div>';
 }

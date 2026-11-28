@@ -228,6 +228,8 @@ input.blk{display:inline-block;width:10ch;max-width:100%;padding:3px 9px;margin:
 .net{position:fixed;left:0;right:0;bottom:0;z-index:90;background:var(--ink);color:#fff;text-align:center;font-size:13.5px;padding:10px max(14px,var(--sar)) calc(10px + var(--sab)) max(14px,var(--sal))}
 .net[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+/* Small, but dark enough to read. */
+.ai-note{margin:4px 0 0;padding-bottom:var(--sab);text-align:center;font-size:12px;color:var(--text)}
 
 /* Adjustments for particular devices. Loaded last, so they override the phone-first rules above. */
 
@@ -1793,7 +1795,7 @@ const PRINT_STYLE = 'body{font:12pt/1.5 Georgia,serif;color:#000;margin:2cm}h1{f
   + 'li{margin:0 0 10pt;break-inside:avoid}.line{border-bottom:1px solid #000;height:20pt}.passage,.bank{border:1px solid #999;padding:8pt;white-space:pre-line}'
   + '.who{display:flex;justify-content:space-between}.small{font-size:9pt}';
 
-const AI_NOTE = 'This worksheet was made with the help of AI and checked by a teacher.';
+const PRINT_AI_NOTE = 'This worksheet was created with AI and may contain mistakes.';
 
 function printableItemHtml(section, item, choices, withAnswers) {
   const lines = count => new Array(count).fill('<div class="line"></div>').join('');
@@ -1818,7 +1820,7 @@ function printableHtml(worksheet, withAnswers) {
       + (section.wordBank.length && !withAnswers ? '<p class="bank">' + section.wordBank.map(esc).join(' &middot; ') + '</p>' : '')
       + (section.type === 'match' && !withAnswers ? '<p class="bank">' + (index.matchOptions[sectionIndex] || []).map(esc).join(' &middot; ') + '</p>' : '')
       + '<ol>' + section.items.map(item => printableItemHtml(section, item, null, withAnswers)).join('') + '</ol>').join('')
-    + '<p class="small">' + (maker ? esc(maker) + '. ' : '') + (worksheet.aiAssisted ? AI_NOTE : '') + '</p>';
+    + '<p class="small">' + (maker ? esc(maker) + '. ' : '') + PRINT_AI_NOTE + '</p>';
 }
 
 function printablePage(worksheet, withAnswers) {
@@ -1940,6 +1942,9 @@ function sectionHtml(section, sectionIndex, index, view) {
     + wordBank + cards + '</div>';
 }
 
+/** At the end of every interactive page, whatever the plan, the brand or the age of the link. */
+const PAGE_AI_NOTE = 'This page was created with AI and may contain mistakes.';
+
 /** The top of a worksheet: the school's own name and colour, when it has them. */
 function heroHtml(worksheet, links) {
   const brand = worksheet.brand || {};
@@ -1964,7 +1969,7 @@ function playerHtml(worksheet, index, view) {
     + '<div class="final" id="final" aria-live="polite"><div class="big" id="fscore"></div><div id="fdetail" style="margin:4px 0;font-size:14px"></div><div id="fmsg"></div><div class="next" id="fnext"></div></div>'
     + '<div id="mist"></div><div id="prac"></div><div id="deck"></div>'
     + '<div class="actions"><button class="sec" data-act="reset">Start over</button>' + (hasScore ? '<button data-act="all">Check all</button>' : '') + '</div>'
-    + '<p class="foot">' + footLinks + '<br>Hints and explanations may be written with the help of AI.</p></div>';
+    + '<p class="foot">' + footLinks + '</p><p class="ai-note">' + PAGE_AI_NOTE + '</p></div>';
 }
 
 /*

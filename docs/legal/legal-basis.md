@@ -47,6 +47,6 @@ The copy that was read says that Article 50 applies from 2 August 2026. For syst
 
 What the app does, whether or not the duty applies to it:
 
-- Student pages say that AI may have helped, also with a white label.
+- Every interactive page ends with "This page was created with AI and may contain mistakes." This includes downloads, white-label pages and old links that open with the new version. Printed worksheets have a similar note. Files downloaded before this change keep the old text.
 - New worksheets have `"aiAssisted": true` in their data (links, short links, downloads). Pages have `data-ai-assisted="true"`, and printed files have `<meta name="ai-assisted" content="true">`.
 - A person could remove this note. A reviewer should confirm whether Vocabloom is a provider or a deployer, whether an exception applies, and whether this marking is enough.
