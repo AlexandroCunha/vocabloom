@@ -44,7 +44,7 @@ Never put a key in the code, a chat or a screenshot. Use live keys **only for Pr
 | `STUDENT_MODE` | `1` only when every condition is met |
 | `PUBLIC_URL` | Only if the site is not `https://vocabloom.io`. Always set it for Preview |
 
-The shared database (Upstash) is needed too, on a plan that is meant for production. Keep eviction off and every region in the EU. `eu-west-2` is London, which is not in the EU. Watch the use in Vercel.
+The shared database (Upstash) is needed too, on a paid plan. Upstash can delete a free database after one week without requests ([`legal/providers.md`](legal/providers.md)). Keep eviction off and every region in the EU. `eu-west-2` is London, which is not in the EU. Watch the use in Vercel.
 
 ## Stripe
 
@@ -63,7 +63,7 @@ The shared database (Upstash) is needed too, on a plan that is meant for product
 ## Test before the first sale
 
 1. With a **test** key: `STRIPE_SECRET_KEY=... node scripts/stripe-test-setup.js`. It creates the test prices and prints `STRIPE_PRICES`. It refuses a live key.
-2. Vercel protects Preview with a login, so Stripe cannot reach it. In Vercel, create a bypass for automation, and add it to the address of the **test** webhook as Vercel's documentation explains. Treat that address like a password. For the test only, the legal pages must be complete, or sales stay closed.
+2. Vercel protects Preview with a login, so Stripe cannot reach it. In Vercel, create a [bypass for automation](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation). Use it only in the address of the **test** webhook: `https://your-preview-address/api/stripe-webhook?x-vercel-protection-bypass=your-secret`. Treat that address like a password, and delete the secret after the tests. For the test only, the legal pages must be complete, or sales stay closed.
 3. Check each plan that will be on sale: order page, Stripe's page in English, e-mail with the terms, login, balance, a longer PDF, "Buy more", the portal, stopping and resuming, withdrawal with and without login, a lost code and a replaced code.
 4. With Stripe's test clocks: a renewal and its reminder, the end of a trial and its reminder, and a payment that fails.
 5. Also test: the same trial address and card again, a billing address outside the EU, a full and a partial refund, a disputed payment, and "Resend" on an event. Nobody may get a second code.

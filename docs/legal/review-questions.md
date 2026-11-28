@@ -24,7 +24,7 @@ Give the reviewer this list with [`legal-basis.md`](legal-basis.md) and the four
 
 13. Are the roles correct for individual teachers, schools and student plans?
 14. Is each legal basis correct, above all for students? Can a processor's agreement be accepted with a box?
-15. For each provider: company, role, place, agreement, safeguard and how long it keeps data. Is the list of other processors complete? Does the operator's Gmail need to change?
+15. [`providers.md`](providers.md) has each provider's company, role, place, agreement, safeguard and how long it keeps data. Is this enough, and do we need transfer assessments? **What should we do about data that went through Vercel on a trial plan?** Is it acceptable that Resend keeps access codes for 30 days in the United States, and that Upstash encrypts stored data only with the Prod Pack or Enterprise? Is the list of other processors complete? Does the operator's Gmail need to change?
 16. How long may we keep orders, declarations in the mailbox, hashes for the trial (2 years) and balances (800 days)?
 17. Is the storage on devices strictly necessary in each case?
 18. Is the impact assessment for student mode enough? Must the Data Protection Commission be consulted?

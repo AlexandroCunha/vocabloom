@@ -6,6 +6,8 @@ The 53 points of the review of 28 November 2026, in the same order.
 - **Draft:** written, but it needs your facts or a review.
 - **You:** only you can do it.
 
+**Do this now:** opt out of AI training in Vercel, and do not use a trial or Hobby plan for customers ([`legal/providers.md`](legal/providers.md)).
+
 Nothing can be sold yet. `node scripts/admin.js check` lists the settings and the gaps in the legal pages.
 
 ## 1. Errors
@@ -61,11 +63,11 @@ Nothing can be sold yet. `node scripts/admin.js check` lists the settings and th
 | # | Point | Status |
 |---|---|---|
 | 34 | Stripe | **You.** Steps in `PAYMENTS.md`. `scripts/stripe-test-setup.js` creates the test prices |
-| 35 | Resend | **You.** Check the domain, switch off tracking, create the key |
-| 36 | Vercel | **You.** Add the settings. Keep live keys for the end. **Before testing payments, give Preview its own database:** Preview and Production now share `vocabloom-redis`. **Before selling, choose a paid Upstash plan:** this one is Free, "for trying out things" (500,000 commands a month, 250 MB, one database). If the database stops answering, customers cannot log in. Vercel also suggested turning on 2FA, and the team was on a Pro trial, so check the plan you need after it |
+| 35 | Resend | **You.** Check the domain and that tracking is off, choose a plan (Free allows 100 e-mails a day), and create the key. **Decide how to protect the codes**, because Resend keeps the text of e-mails for 30 days |
+| 36 | Vercel | **You. Opt out of AI training now and start a paid Pro plan.** Trial and Hobby content can be used for training, and the data agreement covers only Pro and Enterprise. Then add the settings. Keep live keys for the end. **Before testing payments, give Preview its own database:** Preview and Production now share `vocabloom-redis`. **Before selling, choose a paid Upstash plan:** this one is Free, "for trying out things" (500,000 commands a month, 250 MB, one database). **Upstash can delete a free database after one week without requests.** If the database stops answering, customers cannot log in. Vercel also suggested turning on 2FA, and the team was on a Pro trial, so check the plan you need after it |
 | 37 | Anthropic | **You.** Set a monthly spend limit |
 | 38 | GitHub | **No change needed** for `main`, which is already protected. A pull request to `main` is needed to publish |
-| 39 | Agreements with providers | **You.** Anthropic, Vercel, Upstash, Stripe, Resend, and Google for the mailbox |
+| 39 | Agreements with providers | **Draft.** `legal/providers.md` has the companies, roles, places, safeguards and sources. You: follow its checklist, save the agreements, and **move from free Gmail to a business mailbox** |
 | 40 | Business | **You.** See `legal/sole-trader-ireland.md`. The record of processing and the breach plan are **drafts** |
 
 ## 5. Legal pages

@@ -5,7 +5,12 @@ Student mode is built and **closed**. It opens only with `STUDENT_MODE=1`. Witho
 Set it only when every box is ticked, with a name and a date.
 
 - [ ] **Impact assessment.** [`dpia-student-mode.md`](dpia-student-mode.md) is complete, with advice and a decision. If a high risk remains, the Data Protection Commission was consulted first (Article 36 GDPR).
-- [ ] **AI provider.** Anthropic's terms allow this use with people under 18, and every safeguard it asks for is in place. Keep the written answer.
+- [ ] **AI provider.** Anthropic's [usage policy](https://www.anthropic.com/legal/aup) allows products for people under 18 only with its [extra rules](https://support.claude.com/en/articles/9307344-responsible-use-of-anthropic-s-models-guidelines-for-organizations-serving-minors). Read them again, and keep Anthropic's written answer about which measures Vocabloom needs.
+  - Technical measures, such as age verification, content moderation, monitoring and reporting, and advice on safe use. **Vocabloom has limits, a ban on personal data and checks of the output's shape. It does not verify age, moderate content or have a way to report it.**
+  - A child-safety system prompt, if Anthropic provides one. **It is not used today.**
+  - Follow child-safety and privacy law, and say so on the website. **The website does not have this statement yet.**
+  - Tell users that they are using AI. **This is done.**
+  - Be ready for Anthropic's checks.
 - [ ] **Agreements.** Every provider's data processing agreement covers children's data. Each school that gives out student codes has accepted [`school-agreement.html`](../../public/school-agreement.html).
 - [ ] **Legal basis.** A reviewer confirmed it for plans bought by a parent or guardian, and for plans bought by a school.
 - [ ] **Age and authority.** A reviewer confirmed that the box on the order page is enough to check that the buyer is the parent or guardian, or acts for the school. The app does not check the student's age.

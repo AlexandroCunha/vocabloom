@@ -33,7 +33,7 @@
 <h2>What happens to your data</h2>
 <h3>On our server</h3>
 <ul>
-  <li><strong>PDF files.</strong> Our server first makes a clean copy in memory. It leaves out the document properties (such as the author, the program and the dates), hidden metadata, attachments, scripts, the names of comment authors, old versions, and the details inside photos such as the place. Only the clean copy goes to the AI service (Anthropic), which returns the exercises. A PDF that cannot be cleaned is refused. The visible text and pictures are not changed. Vocabloom does not keep the PDF or the copy. Anthropic normally deletes what it receives within 30 days, unless the law or its usage policy requires it to keep it longer. [Confirm for this account.]</li>
+  <li><strong>PDF files.</strong> Our server first makes a clean copy in memory. It leaves out the document properties (such as the author, the program and the dates), hidden metadata, attachments, scripts, the names of comment authors, old versions, and the details inside photos such as the place. Only the clean copy goes to the AI service (Anthropic), which returns the exercises. A PDF that cannot be cleaned is refused. The visible text and pictures are not changed. Vocabloom does not keep the PDF or the copy. Under its standard terms for business customers, Anthropic deletes what it receives and returns within 30 days, and does not use it to train its models. If its checks find a possible breach of its usage policy, it can keep the content for up to 2 years and safety scores for up to 7 years. It can also keep data longer if the law requires it. [Confirm that this account uses the standard terms.]</li>
   <li><strong>Converted worksheets.</strong> The exercises that come back (never the PDF) are kept for 7 days under a fingerprint of the clean copy, so the same file does not go to the AI again. If the AI reports personal data in a file, we do not keep the result. This check can miss something.</li>
   <li><strong>Short links and QR codes.</strong> Only if a teacher creates one, a copy of that worksheet is kept for 90 days. When a student opens it, our server and the hosting provider see that request (link, IP address and time). Long links hold the worksheet themselves and do not do this.</li>
   <li><strong>Usage counters.</strong> We count wrong codes, requests and conversions, to stop abuse and control costs. These counters use a keyed hash of the IP address or e-mail address, a short label of the code, or the name that a school gave to a teacher&rsquo;s code. We never store the IP address itself. They end after at most 2 days. The balance of a paid plan has its own counters (see the table).</li>
@@ -87,7 +87,7 @@
 <h2>How long we keep it</h2>
 <table>
   <tr><th>What</th><th>How long</th></tr>
-  <tr><td>PDF files and clean copies</td><td>Not kept by Vocabloom. Anthropic: normally up to 30 days</td></tr>
+  <tr><td>PDF files and clean copies</td><td>Not kept by Vocabloom. Anthropic: normally up to 30 days. If its checks flag something: content up to 2 years, and safety scores up to 7 years. Longer if the law requires it</td></tr>
   <tr><td>Converted worksheets, for repeat conversions</td><td>7 days</td></tr>
   <tr><td>Short links</td><td>90 days</td></tr>
   <tr><td>Counters against abuse and for daily limits</td><td>At most 2 days</td></tr>
@@ -99,26 +99,33 @@
   <tr><td>Hashes for the free trial</td><td>2 years</td></tr>
   <tr><td>Note that a reminder was sent (no address)</td><td>90 days</td></tr>
   <tr><td>Backups of accounts, links and balances</td><td>At most 30 days, kept by the operator on an encrypted device</td></tr>
-  <tr><td>Payment, invoice and consent records in Stripe</td><td>[Period required by tax law. Normally 6 years in Ireland; confirm.]</td></tr>
+  <tr><td>Payment, invoice and consent records in Stripe</td><td>Tax records: at least 6 years. Stripe also keeps data for as long as its own legal duties require. [Confirm when the 6 years start, and how long to keep what you confirmed when ordering.]</td></tr>
   <tr><td>Withdrawals, terminations and messages in the operator&rsquo;s mailbox</td><td>[Period needed to prove that they were handled; confirm.]</td></tr>
-  <tr><td>E-mail records at Resend</td><td>[Confirm the period for this account.]</td></tr>
-  <tr><td>Hosting logs</td><td>[Confirm the period for this hosting plan.]</td></tr>
+  <tr><td>E-mail records at Resend</td><td>30 days, including the text of e-mails with access codes. After our account ends, up to 90 days</td></tr>
+  <tr><td>Hosting logs</td><td>[Choose the one for the final plan: 1 hour (Hobby), 1 day (Pro) or 30 days (Observability Plus).]</td></tr>
   <tr><td>Data on the device</td><td>Until you delete it</td></tr>
 </table>
 
 <h2>Who else handles data</h2>
 <ul>
-  <li><strong>AI provider:</strong> Anthropic receives the clean PDF. [Confirm the company, the place of processing and the agreement.]</li>
-  <li><strong>Hosting provider:</strong> Vercel receives technical request data. Our functions run in Dublin, Ireland, and pages are delivered through its global network. [Confirm the agreement.]</li>
-  <li><strong>Storage provider:</strong> Upstash keeps the server data described above. The database is in Dublin, Ireland, and has no copies in other regions. [Confirm the agreement.]</li>
-  <li><strong>Payment provider:</strong> Stripe receives your name, e-mail address, billing and payment details and what you confirmed. For some tasks, such as preventing fraud, it decides for itself how it uses them. [Confirm the company, its roles and the agreement.]</li>
-  <li><strong>E-mail provider:</strong> Resend receives the address and text of the e-mails we send, including access codes. [Confirm the place of processing and the agreement.]</li>
-  <li><strong>The operator&rsquo;s mailbox:</strong> Google (Gmail) receives withdrawals, terminations and messages sent to the operator. [Confirm the agreement, or use a business mailbox.]</li>
+  <li><strong>AI provider:</strong> Anthropic Ireland, Limited receives the clean PDF and works as our processor. The AI can run in any country where Anthropic works, and the data is stored in the United States. There is no EU option at present.</li>
+  <li><strong>Hosting provider:</strong> Vercel receives technical request data. Our functions run in Dublin, Ireland, and pages are delivered through its global network. Vercel Inc. says that its main places of processing are in the United States. [Confirm a paid Pro or Enterprise plan, because the agreement covers only those, and that AI training on our content is off.]</li>
+  <li><strong>Storage provider:</strong> Upstash keeps the server data described above. The database is in Dublin, Ireland, and its settings show no copies in other regions. Upstash, Inc. is a company in the United States, and some support or other processing can take place outside Ireland. [Confirm which terms apply to a database bought through Vercel.]</li>
+  <li><strong>Payment provider:</strong> Stripe receives your name, e-mail address, billing and payment details and what you confirmed. It works as our processor to provide its payment services. It is an independent controller for other purposes, such as preventing fraud and loss, security, its legal duties, its own billing, and improving its products. Data goes to Stripe, LLC in the United States, and can go to other countries. [Confirm which Stripe company is in our account.]</li>
+  <li><strong>E-mail provider:</strong> Resend (Plus Five Five, Inc.) is our processor. It receives the address and text of the e-mails we send, including access codes, and stores them in the United States, also when they are sent from Ireland. It also uses another provider to check samples of e-mails for spam and phishing.</li>
+  <li><strong>The operator&rsquo;s mailbox:</strong> Google (Gmail) receives withdrawals, terminations and messages sent to the operator. [Move to a business mailbox with a data processing agreement, then name it here.]</li>
 </ul>
 <p>We do not sell personal data.</p>
 
 <h2>Transfers outside the European Economic Area</h2>
-<p>Some of these providers, or their own providers, may process data in the United States or other countries. This is allowed only with a legal safeguard, such as an adequacy decision (including the EU-US Data Privacy Framework for certified companies) or the Standard Contractual Clauses. [Confirm the safeguard for each provider.] You can ask us for a copy.</p>
+<p>Data can go to the United States and other countries outside the EEA. This is allowed only with a legal safeguard:</p>
+<ul>
+  <li><strong>Anthropic:</strong> its agreement uses the EU Standard Contractual Clauses.</li>
+  <li><strong>Vercel, Stripe and Resend:</strong> they say that they take part in the EU-US Data Privacy Framework. Their agreements also use the Standard Contractual Clauses.</li>
+  <li><strong>Upstash:</strong> its documents name the EU-US Data Privacy Framework or the Standard Contractual Clauses.</li>
+  <li><strong>The operator&rsquo;s mailbox:</strong> [add the safeguard of the business mailbox].</li>
+</ul>
+<p>[Check each company on the official Data Privacy Framework list, and any transfer assessments that are needed.] You can ask us for a copy of the safeguards.</p>
 
 <h2>How the data is protected</h2>
 <p>Connections are encrypted (HTTPS). Codes and login tokens are kept only as hashes. Only the page&rsquo;s own script may run. We limit guesses and conversions, check everything the AI returns, and keep access rights small. Please report a security problem as described in <code>/.well-known/security.txt</code>. No system is completely secure.</p>

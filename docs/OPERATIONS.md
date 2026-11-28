@@ -75,5 +75,5 @@ This is an extra service without an online price. Agree the price and the work f
 | Every day | The operator's mailbox, and failed events in Stripe |
 | Every week | Backup, AI cost, Vercel logs, refunds that are due |
 | Every month | Failed and disputed payments, and the limits |
-| Every three months | Test a restore, check who can open each account, check the list of providers |
+| Every three months | Test a restore, check who can open each account, and go through `legal/providers.md` again |
 | Every year | Legal pages, record of processing, impact assessment, breach plan, and the date in `security.txt` |

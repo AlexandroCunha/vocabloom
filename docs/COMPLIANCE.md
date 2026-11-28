@@ -41,6 +41,7 @@ The listen buttons use the voices built into the student's phone or browser, and
 - **Controller:** the school, for its worksheets and students. The operator, for orders, accounts and security, for individual customers, and for student plans bought by a parent or guardian.
 - **Processors:** the AI provider (receives PDFs), the hosting provider (receives request logs) and, if the database is switched on, the storage provider (keeps cached worksheets, short links and counters). Each needs a **data processing agreement** (Art. 28).
 - **Schools and other organisations** accept [`school-agreement.html`](../public/school-agreement.html) (Article 28) when they order. The [record of processing](legal/records-of-processing.md) covers both roles.
+- **Providers:** [`legal/providers.md`](legal/providers.md) has what their documents say and a checklist.
 - **Payment provider (Stripe) and e-mail provider (Resend):** each needs an agreement, confirmed roles, and transfer safeguards before sales open. The operator's mailbox needs the same check, because it receives declarations and questions.
 
 ## 3. Checklist before using it with students

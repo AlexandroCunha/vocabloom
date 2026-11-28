@@ -22,6 +22,6 @@
 |---|---|---|---|
 | Each school or organisation. Keep a list in a private place | Convert, store for a limited time and share its worksheets. Provide its codes | See clause 2 of [`school-agreement.html`](../../public/school-agreement.html) | Anthropic, Vercel, Upstash |
 
-**Transfers outside the EEA:** [provider, country, safeguard].
+**Transfers outside the EEA:** see [`providers.md`](providers.md). [Add the results of its checklist.]
 
 **Last review:** [date and name].

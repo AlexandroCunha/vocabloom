@@ -26,7 +26,7 @@ Only the latest version on the default branch receives security fixes.
 - Any access setting means a code is required (the server fails closed), and production refuses to convert at all until one is set.
 - Limits on wrong attempts: a client over the limit gets no more guesses at codes in `ACCESS_CODES`, not even a correct one. Generated codes and login tokens are far too long to guess, so other people's typing mistakes cannot block them.
 - Customers' codes and login tokens are stored only as hashes. Each request checks the newest record, so a replaced, removed or ended code stops at once. Changing or removing an entry in `ACCESS_CODES`, or changing `RATE_LIMIT_SECRET`, also ends its logins.
-- Codes of online orders are worked out from the order and `ACCESS_CODE_SECRET`, so a lost code can be sent again. **Someone with this secret and the order numbers could work out the codes.** Keep it only in the hosting settings and a password manager. Codes are e-mailed only to the address of the first order.
+- Codes of online orders are worked out from the order and `ACCESS_CODE_SECRET`, so a lost code can be sent again. **Someone with this secret and the order numbers could work out the codes.** Keep it only in the hosting settings and a password manager. Codes are e-mailed only to the address of the first order. **The e-mail provider keeps the text of e-mails, so also the codes, for 30 days** ([`docs/legal/providers.md`](docs/legal/providers.md)).
 
 **Spending and abuse**
 - Limits per person and hour (per address for a shared code), separate daily budgets for teachers and paying customers, balances that are reserved before each paid call, and a cache.
