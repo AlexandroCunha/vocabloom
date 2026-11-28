@@ -30,7 +30,10 @@ const APP_FILES = [
   '/icons/icon-512.png',
   '/icons/icon-maskable-512.png',
   '/icons/apple-touch-icon.png',
-  '/privacy.html'
+  '/privacy.html',
+  '/terms.html',
+  '/school-agreement.html',
+  '/student-privacy.html'
 ];
 
 /** Order matters: scripts share one scope, and later files use what earlier files define. */
@@ -54,17 +57,24 @@ const SCRIPTS = [
   'js/share/codec.js',
   'js/share/qr.js',
   'js/share/standalone.js',
+  'js/share/zip.js',
   'js/player/state.js',
   'js/player/items.js',
+  'js/share/print.js',
   'js/player/markup.js',
   'js/player/practice.js',
   'js/player/deck-panel.js',
   'js/player/keep-place.js',
   'js/player/player.js',
   'js/player/home.js',
+  'js/teacher/session.js',
+  'js/teacher/help.js',
   'js/teacher/upload.js',
   'js/teacher/review.js',
   'js/teacher/share.js',
+  'js/teacher/offers.js',
+  'js/teacher/student.js',
+  'js/teacher/account.js',
   'js/teacher/teacher.js',
   'js/main.js'
 ];

@@ -24,9 +24,9 @@ test('the app sets no cookies and has no analytics or tracking', () => {
   assert.doesNotMatch(code, /google-analytics|gtag\(|googletagmanager|facebook|hotjar|segment\.com/i);
 });
 
-test('the only requests the app makes are the PDF conversion, short links and the demo file', () => {
+test('the app only talks to its own server, and only to these addresses', () => {
   const urls = [...new Set([...allSource().matchAll(/fetch\(\s*'([^']*)'/g)].map(match => match[1]))].sort();
-  assert.deepEqual(urls, ['/api/convert', '/api/share', '/api/share?id=', 'demo.json']);
+  assert.deepEqual(urls, ['/api/account', '/api/checkout', '/api/convert', '/api/help', '/api/session', '/api/share', '/api/share?id=', '/api/team', 'demo.json']);
 });
 
 /** Everything a student touches: answers, the review deck, read-aloud, the home page. None of it may use the network. */
@@ -50,7 +50,7 @@ test('read-aloud only speaks the worksheet text: it cannot see what a student ty
 test('everything kept on a student\'s device starts with "vocabloom", so "clear everything" really clears it all', () => {
   const code = allSource();
   const prefix = code.match(/const LOCAL_KEY_PREFIX = '([^']+)'/)[1];
-  ['STORAGE_PREFIX', 'DECK_KEY', 'RECENT_KEY'].forEach(name => {
+  ['STORAGE_PREFIX', 'DECK_KEY', 'RECENT_KEY', 'SHEET_KEY'].forEach(name => {
     const value = code.match(new RegExp('const ' + name + " = '([^']+)'"))[1];
     assert.ok(value.startsWith(prefix), name + ' = ' + value);
   });
@@ -59,9 +59,13 @@ test('everything kept on a student\'s device starts with "vocabloom", so "clear 
 });
 
 test('the access code is only ever kept for the browser tab, never in local storage', () => {
-  const upload = fs.readFileSync(path.join(SRC, 'js/teacher/upload.js'), 'utf8');
-  assert.match(upload, /sessionStorage/);
-  assert.doesNotMatch(upload, /localStorage/);
+  const session = fs.readFileSync(path.join(SRC, 'js/teacher/session.js'), 'utf8');
+  assert.match(session, /sessionStorage/);
+  SCRIPTS.filter(file => file.startsWith('js/teacher/')).forEach(file => {
+    const code = fs.readFileSync(path.join(SRC, file), 'utf8');
+    assert.doesNotMatch(code, /localStorage/, file);
+    if (!file.endsWith('session.js')) assert.doesNotMatch(code, /sessionStorage\./, file);
+  });
 });
 
 test('the privacy notice covers AI, children, and the other companies that handle data', () => {
@@ -81,8 +85,11 @@ test('the privacy notice describes the optional server storage and everything ke
   assert.doesNotMatch(text, /there is no database/i, 'optional storage exists now, so the notice must not claim there is no database');
 });
 
-test('student pages tell students that hints may be written with AI', () => {
-  assert.match(fs.readFileSync(path.join(SRC, 'js/player/markup.js'), 'utf8'), /may be written with the help of AI/);
+test('every interactive page says at the end that it was created with AI, in small but readable text', () => {
+  const markup = fs.readFileSync(path.join(SRC, 'js/player/markup.js'), 'utf8');
+  assert.match(markup, /PAGE_AI_NOTE = 'This page was created with AI and may contain mistakes\.'/);
+  assert.match(markup, /<p class="ai-note">' \+ PAGE_AI_NOTE \+ '<\/p><\/div>';/, 'it is always there, and it comes last');
+  assert.match(fs.readFileSync(path.join(SRC, 'styles/03-player.css'), 'utf8'), /\.ai-note\{[^}]*font-size:12px;color:var\(--text\)/);
 });
 
 test('functions run in an EU region (Dublin)', () => {

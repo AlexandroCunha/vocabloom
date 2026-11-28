@@ -27,7 +27,7 @@ button.ghost{background:#fff;color:var(--teal3);border:1.5px solid var(--teal);b
 @media (hover:hover){button.ghost:hover{background:var(--tealbg)}}
 button.danger{background:var(--badbg);color:var(--bad);box-shadow:none}
 button.sm{min-height:36px;font-size:13.5px;padding:0 12px;border-radius:12px}
-input[type=text],input[type=password],textarea,select{width:100%;font-family:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input[type=text],input[type=password],input[type=email],textarea,select{width:100%;font-family:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
 textarea{resize:vertical;min-height:68px}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px rgba(56,138,159,.18)}
 .wrap{max-width:var(--col);margin:0 auto;padding:0 max(14px,var(--sar)) calc(48px + var(--sab)) max(14px,var(--sal))}

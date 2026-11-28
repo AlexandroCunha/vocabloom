@@ -57,11 +57,15 @@ function sectionEditorHtml(section, sectionIndex) {
 const cachedNoteHtml = '<div class="note ok" id="cachednote"><b>Saved result.</b> This PDF was converted before, so you are seeing that result and no AI credit was used. '
   + 'If it does not look right, <button class="ghost sm" id="again" style="margin-left:4px">Convert again</button></div>';
 
-function reviewHtml(worksheet, cached) {
+/** The AI saw something about a real person. The server kept nothing, and the teacher must remove it before sharing. */
+const personalDataNoteHtml = '<div class="err" role="alert"><b>This PDF seems to have personal data about a real person.</b> Nothing was saved on our server. '
+  + 'Delete that text below before you share, or start again with a file without it.</div>';
+
+function reviewHtml(worksheet, cached, personalData) {
   const keyNote = worksheet.answerKeyFound
     ? '<div class="note ok"><b>Answer key found.</b> The correct answers come from your PDF.</div>'
     : '<div class="note warn"><b>No answer key in the PDF.</b> The AI worked out the answers itself. Please check them before sharing.</div>';
-  return '<section class="panel"><h2>Review the exercises</h2>' + keyNote + (cached ? cachedNoteHtml : '')
+  return '<section class="panel"><h2>Review the exercises</h2>' + (personalData ? personalDataNoteHtml : '') + keyNote + (cached ? cachedNoteHtml : '')
     + '<p class="sub">The AI can make mistakes. Check the questions, answers, hints and explanations before you share the link.</p>'
     + '<label class="f">Worksheet title</label><input type="text" data-wf="title" value="' + esc(worksheet.title) + '">'
     + worksheet.sections.map(sectionEditorHtml).join('')
@@ -85,7 +89,7 @@ const ITEM_FIELD_UPDATERS = {
 
 function renderReviewStep(session, nav) {
   const stage = $('#stage');
-  stage.innerHTML = reviewHtml(session.worksheet, session.cached && session.file);
+  stage.innerHTML = reviewHtml(session.worksheet, session.cached && session.file, session.personalData);
 
   const sectionOf = element => {
     const box = element.closest('.xsec');

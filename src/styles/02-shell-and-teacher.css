@@ -63,3 +63,34 @@ label.f{display:block;font-weight:600;font-size:13.5px;margin:14px 0 6px;color:v
 .box.qrbig{text-align:center}
 .qrbig .qr{max-width:min(78vw,60vh);max-width:min(78vw,60dvh)}
 .qrlink{word-break:break-all;font-size:14px;color:var(--mute);margin:10px 0 0}
+
+/* The start screen and the plans. */
+.offers{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:8px}
+@media (min-width:640px){.offers{grid-template-columns:repeat(2,1fr)}}
+.offer{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0}
+.offer h3{margin:0 0 4px;font-size:18px}
+.offer .price{margin:0 0 8px;font-size:26px;font-weight:700;color:var(--teal3)}
+.offer ul{margin:0 0 12px;padding-left:18px;color:var(--ink2)}
+.offer button{width:100%}
+.plans h3{margin:18px 0 0;font-size:17px}
+.offer h4{margin:8px 0 4px;font-size:15px;color:var(--ink)}
+.offer .btns{margin:0;align-items:stretch}
+.offer .btns button{flex:1 1 100%}
+.order h2:focus,.account h2:focus,.help-page h2:focus{outline:none}
+.summary{border:2px solid var(--teal);margin-top:16px}
+/* One confirmation: a large box to tap, with its whole text. */
+.tick{display:flex;gap:12px;align-items:flex-start;margin:14px 0;font-size:15px;cursor:pointer}
+.tick input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--teal2)}
+.help-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.help-links a{display:inline-block;padding:6px 0}
+.withdraw-link{font-weight:700}
+.button-link{flex:1 1 150px;display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border:1.5px solid var(--teal);border-radius:14px;background:#fff;color:var(--teal3);font-weight:600;text-align:center;text-decoration:none}
+.account .offer{margin-bottom:12px}
+.account>h3{margin:22px 0 4px;font-size:18px}
+.order-id{word-break:break-all}
+.member{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.member small{display:block;color:var(--mute)}
+input[type=color]{width:100%;height:48px;padding:4px;border:1.5px solid var(--line);border-radius:14px;background:#fff}
+#st-file{width:100%;padding:12px 0}
+.help-page{margin-top:-26px;position:relative}
+#print-sheet{display:none}

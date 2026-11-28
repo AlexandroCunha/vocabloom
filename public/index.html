@@ -46,7 +46,7 @@ button.ghost{background:#fff;color:var(--teal3);border:1.5px solid var(--teal);b
 @media (hover:hover){button.ghost:hover{background:var(--tealbg)}}
 button.danger{background:var(--badbg);color:var(--bad);box-shadow:none}
 button.sm{min-height:36px;font-size:13.5px;padding:0 12px;border-radius:12px}
-input[type=text],input[type=password],textarea,select{width:100%;font-family:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input[type=text],input[type=password],input[type=email],textarea,select{width:100%;font-family:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
 textarea{resize:vertical;min-height:68px}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px rgba(56,138,159,.18)}
 .wrap{max-width:var(--col);margin:0 auto;padding:0 max(14px,var(--sar)) calc(48px + var(--sab)) max(14px,var(--sal))}
@@ -116,6 +116,37 @@ label.f{display:block;font-weight:600;font-size:13.5px;margin:14px 0 6px;color:v
 .box.qrbig{text-align:center}
 .qrbig .qr{max-width:min(78vw,60vh);max-width:min(78vw,60dvh)}
 .qrlink{word-break:break-all;font-size:14px;color:var(--mute);margin:10px 0 0}
+
+/* The start screen and the plans. */
+.offers{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:8px}
+@media (min-width:640px){.offers{grid-template-columns:repeat(2,1fr)}}
+.offer{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0}
+.offer h3{margin:0 0 4px;font-size:18px}
+.offer .price{margin:0 0 8px;font-size:26px;font-weight:700;color:var(--teal3)}
+.offer ul{margin:0 0 12px;padding-left:18px;color:var(--ink2)}
+.offer button{width:100%}
+.plans h3{margin:18px 0 0;font-size:17px}
+.offer h4{margin:8px 0 4px;font-size:15px;color:var(--ink)}
+.offer .btns{margin:0;align-items:stretch}
+.offer .btns button{flex:1 1 100%}
+.order h2:focus,.account h2:focus,.help-page h2:focus{outline:none}
+.summary{border:2px solid var(--teal);margin-top:16px}
+/* One confirmation: a large box to tap, with its whole text. */
+.tick{display:flex;gap:12px;align-items:flex-start;margin:14px 0;font-size:15px;cursor:pointer}
+.tick input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--teal2)}
+.help-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.help-links a{display:inline-block;padding:6px 0}
+.withdraw-link{font-weight:700}
+.button-link{flex:1 1 150px;display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border:1.5px solid var(--teal);border-radius:14px;background:#fff;color:var(--teal3);font-weight:600;text-align:center;text-decoration:none}
+.account .offer{margin-bottom:12px}
+.account>h3{margin:22px 0 4px;font-size:18px}
+.order-id{word-break:break-all}
+.member{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.member small{display:block;color:var(--mute)}
+input[type=color]{width:100%;height:48px;padding:4px;border:1.5px solid var(--line);border-radius:14px;background:#fff}
+#st-file{width:100%;padding:12px 0}
+.help-page{margin-top:-26px;position:relative}
+#print-sheet{display:none}
 
 /* The student worksheet: hero, cards, feedback, mistakes, practice, results. */
 /* worksheet (player) */
@@ -197,6 +228,8 @@ input.blk{display:inline-block;width:10ch;max-width:100%;padding:3px 9px;margin:
 .net{position:fixed;left:0;right:0;bottom:0;z-index:90;background:var(--ink);color:#fff;text-align:center;font-size:13.5px;padding:10px max(14px,var(--sar)) calc(10px + var(--sab)) max(14px,var(--sal))}
 .net[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+/* Small, but dark enough to read. */
+.ai-note{margin:4px 0 0;padding-bottom:var(--sab);text-align:center;font-size:12px;color:var(--text)}
 
 /* Adjustments for particular devices. Loaded last, so they override the phone-first rules above. */
 
@@ -506,9 +539,34 @@ function normaliseItem(type, raw) {
   return item;
 }
 
+/* A school's own name and colour. Links can be edited by anyone, so the rules of lib/branding.js are checked here too. */
+const BRAND_NAME = /^[\p{L}\p{M}\p{N} .,'’()&+-]{1,60}$/u;
+
+/** The colour when it is written as #123456 and white text can be read on it, otherwise ''. */
+function safeColour(value) {
+  const colour = String(value || '').trim().toLowerCase();
+  if (!/^#[0-9a-f]{6}$/.test(colour)) return '';
+  const [r, g, b] = [1, 3, 5].map(at => {
+    const part = parseInt(colour.slice(at, at + 2), 16) / 255;
+    return part <= 0.03928 ? part / 12.92 : Math.pow((part + 0.055) / 1.055, 2.4);
+  });
+  return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) >= 4.5 ? colour : '';
+}
+
+function readBrand(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const name = typeof raw.name === 'string' && BRAND_NAME.test(raw.name.trim()) ? raw.name.trim() : '';
+  const brand = { plain: raw.plain === true, name, colour: safeColour(raw.colour) };
+  return brand.plain || brand.name || brand.colour ? brand : null;
+}
+
 function normaliseWorksheet(raw) {
   raw = raw || {};
+  const brand = readBrand(raw.brand);
   return {
+    // A machine-readable note that AI helped to write this. It stays with every link, download and printed page.
+    ...(raw.aiAssisted === true ? { aiAssisted: true } : {}),
+    ...(brand ? { brand } : {}),
     title: String(raw.title || 'Worksheet'),
     answerKeyFound: !!raw.answerKeyFound,
     sections: (raw.sections || []).map(section => {
@@ -1082,6 +1140,7 @@ function deleteDeck(storage) {
  */
 
 const RECENT_KEY = 'vocabloom-recent1';
+const SHEET_KEY = 'vocabloom-sheet1';   // the last sheet a student converted
 const RECENT_MAX = 8;
 const RECENT_MAX_LINK_CHARS = 20000;
 const LOCAL_KEY_PREFIX = 'vocabloom';   // student answers (vocabloom3:...), the deck and the recent list
@@ -1134,6 +1193,20 @@ function openedText(at, now) {
   if (days === 0) return 'Opened today';
   if (days === 1) return 'Opened yesterday';
   return 'Opened ' + days + ' days ago';
+}
+
+/** Student mode has no links, so the last sheet is kept here to be opened again. */
+function saveLastSheet(worksheet, storage) {
+  try { (storage || localStorage).setItem(SHEET_KEY, JSON.stringify(worksheet)); } catch (error) { /* storage is off or full */ }
+}
+
+function loadLastSheet(storage) {
+  try {
+    const sheet = JSON.parse((storage || localStorage).getItem(SHEET_KEY));
+    return sheet && Array.isArray(sheet.sections) ? sheet : null;
+  } catch (error) {
+    return null;
+  }
 }
 
 /*
@@ -1540,8 +1613,11 @@ function qrMatrix(text) {
 
 const QR_QUIET_ZONE = 4;   // the standard asks for four light modules all around
 
+/** A school's own colour, when it is dark enough for cameras. Otherwise the normal dark one. */
+const qrInk = colour => safeColour(colour) || QR_DARK;
+
 /** A self-contained SVG: dark modules as one path, on a white square. */
-function qrSvg(matrix) {
+function qrSvg(matrix, colour) {
   const size = matrix.length;
   const total = size + QR_QUIET_ZONE * 2;
   let path = '';
@@ -1555,18 +1631,18 @@ function qrSvg(matrix) {
     }
   });
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + total + ' ' + total + '" shape-rendering="crispEdges" role="img" aria-label="QR code">'
-    + '<rect width="' + total + '" height="' + total + '" fill="#fff"/><path d="' + path + '" fill="' + QR_DARK + '"/></svg>';
+    + '<rect width="' + total + '" height="' + total + '" fill="#fff"/><path d="' + path + '" fill="' + qrInk(colour) + '"/></svg>';
 }
 
 /** Draws the code on a canvas (white background, quiet zone included) at roughly `pixels` wide. */
-function qrDrawCanvas(canvas, matrix, pixels) {
+function qrDrawCanvas(canvas, matrix, pixels, colour) {
   const total = matrix.length + QR_QUIET_ZONE * 2;
   const scale = Math.max(1, Math.ceil(pixels / total));
   canvas.width = canvas.height = total * scale;
   const context = canvas.getContext('2d');
   context.fillStyle = '#fff';
   context.fillRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = QR_DARK;
+  context.fillStyle = qrInk(colour);
   matrix.forEach((row, y) => row.forEach((on, x) => {
     if (on) context.fillRect((x + QR_QUIET_ZONE) * scale, (y + QR_QUIET_ZONE) * scale, scale, scale);
   }));
@@ -1602,6 +1678,47 @@ function downloadBlob(name, blob) {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 3000);
+}
+
+/* A very small ZIP writer. Files are stored without compression, which every system can open. */
+
+const CRC_TABLE = Array.from({ length: 256 }, (item, n) => {
+  let value = n;
+  for (let bit = 0; bit < 8; bit++) value = value & 1 ? (value >>> 1) ^ 0xEDB88320 : value >>> 1;
+  return value >>> 0;
+});
+
+function crc32(bytes) {
+  let crc = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ bytes[i]) & 255];
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+/** Numbers as [size in bytes, value], written with the smallest byte first. */
+function zipHeader(fields) {
+  const bytes = [];
+  fields.forEach(([size, value]) => { for (let i = 0; i < size; i++) bytes.push(Math.floor(value / Math.pow(256, i)) & 255); });
+  return new Uint8Array(bytes);
+}
+
+/** `files` = [{ name, text }]. Returns the parts of the ZIP file, ready for a Blob. */
+function makeZip(files) {
+  const UTF8_NAMES = 0x0800;
+  const DATE = 33;   // 1 January 1980, the earliest date a ZIP can hold: the real time is nobody's business
+  const parts = [];
+  const list = [];
+  let offset = 0;
+  files.forEach(file => {
+    const name = new TextEncoder().encode(file.name);
+    const data = new TextEncoder().encode(file.text);
+    const common = [[2, 20], [2, UTF8_NAMES], [2, 0], [2, 0], [2, DATE], [4, crc32(data)], [4, data.length], [4, data.length], [2, name.length], [2, 0]];
+    const head = zipHeader([[4, 0x04034B50]].concat(common));
+    parts.push(head, name, data);
+    list.push(zipHeader([[4, 0x02014B50], [2, 20]].concat(common, [[2, 0], [2, 0], [2, 0], [4, 0], [4, offset]])), name);
+    offset += head.length + name.length + data.length;
+  });
+  const listSize = list.reduce((sum, part) => sum + part.length, 0);
+  return parts.concat(list, [zipHeader([[4, 0x06054B50], [2, 0], [2, 0], [2, files.length], [2, files.length], [4, listSize], [4, offset], [2, 0]])]);
 }
 
 /*
@@ -1670,6 +1787,66 @@ function buildItemIndex(worksheet) {
 
   const scoredIds = Object.keys(items).filter(id => items[id].scored);
   return { items, matchOptions, scoredIds };
+}
+
+/* The worksheet on paper: a clean copy for students, and an answer key for the teacher. */
+
+const PRINT_STYLE = 'body{font:12pt/1.5 Georgia,serif;color:#000;margin:2cm}h1{font-size:20pt}h2{font-size:14pt;margin:18pt 0 4pt}'
+  + 'li{margin:0 0 10pt;break-inside:avoid}.line{border-bottom:1px solid #000;height:20pt}.passage,.bank{border:1px solid #999;padding:8pt;white-space:pre-line}'
+  + '.who{display:flex;justify-content:space-between}.small{font-size:9pt}';
+
+const PRINT_AI_NOTE = 'This worksheet was created with AI and may contain mistakes.';
+
+function printableItemHtml(section, item, choices, withAnswers) {
+  const lines = count => new Array(count).fill('<div class="line"></div>').join('');
+  const prompt = esc(item.prompt).replace(/___/g, '______________');
+  if (withAnswers) return '<li>' + prompt + '<br><b>' + (esc(answerText(section.type, item)) || 'Open answer') + '</b>' + (item.explanation ? '<br><i>' + esc(item.explanation) + '</i>' : '') + '</li>';
+  if (section.type === 'fill') return '<li>' + prompt + '</li>';
+  if (section.type === 'choice' || section.type === 'truefalse') return '<li>' + prompt + '<br>' + item.options.map(option => '&#9744; ' + esc(option)).join(' &nbsp; ') + '</li>';
+  if (section.type === 'match') return '<li>' + prompt + ' &rarr; ______________</li>';
+  return '<li>' + prompt + lines(section.type === 'open' ? 5 : 1) + '</li>';
+}
+
+/** The content of the page. Matching exercises list their choices in a mixed order. */
+function printableHtml(worksheet, withAnswers) {
+  const index = buildItemIndex(worksheet);
+  const brand = worksheet.brand || {};
+  const maker = brand.name || (brand.plain ? '' : 'Vocabloom');
+  return '<h1>' + esc(worksheet.title) + (withAnswers ? ' (answer key)' : '') + '</h1>'
+    + (withAnswers ? '' : '<p class="who"><span>Name: ____________________</span><span>Date: ____________</span></p>')
+    + worksheet.sections.map((section, sectionIndex) => '<h2>' + esc(section.title || 'Exercise ' + (sectionIndex + 1)) + '</h2>'
+      + (section.instructions ? '<p>' + esc(section.instructions) + '</p>' : '')
+      + (section.passage && !withAnswers ? '<p class="passage">' + esc(section.passage) + '</p>' : '')
+      + (section.wordBank.length && !withAnswers ? '<p class="bank">' + section.wordBank.map(esc).join(' &middot; ') + '</p>' : '')
+      + (section.type === 'match' && !withAnswers ? '<p class="bank">' + (index.matchOptions[sectionIndex] || []).map(esc).join(' &middot; ') + '</p>' : '')
+      + '<ol>' + section.items.map(item => printableItemHtml(section, item, null, withAnswers)).join('') + '</ol>').join('')
+    + '<p class="small">' + (maker ? esc(maker) + '. ' : '') + PRINT_AI_NOTE + '</p>';
+}
+
+function printablePage(worksheet, withAnswers) {
+  return '<!DOCTYPE html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n' + (worksheet.aiAssisted ? '<meta name="ai-assisted" content="true">\n' : '')
+    + '<title>' + esc(worksheet.title) + '</title>\n<style>' + PRINT_STYLE + '</style>\n</head>\n<body>\n' + printableHtml(worksheet, withAnswers) + '\n</body>\n</html>\n';
+}
+
+/** Opens the print window with only the worksheet, or only the answer key. */
+function printWorksheet(worksheet, withAnswers) {
+  const sheet = document.createElement('div');
+  sheet.id = 'print-sheet';
+  sheet.innerHTML = '<style>@media print{body>*:not(#print-sheet){display:none!important}#print-sheet{display:block!important}' + PRINT_STYLE.replace('margin:2cm', 'margin:0;background:#fff') + '}</style>' + printableHtml(worksheet, withAnswers);
+  document.body.appendChild(sheet);
+  window.addEventListener('afterprint', () => sheet.remove(), { once: true });
+  window.print();
+}
+
+/** Everything for a class without internet: the interactive page, the paper copy and the answer key. */
+function offlinePackFiles(worksheet) {
+  return [
+    { name: 'student-page.html', text: buildStandalonePage(worksheet) },
+    { name: 'worksheet-to-print.html', text: printablePage(worksheet, false) },
+    { name: 'teacher-answer-key.html', text: printablePage(worksheet, true) },
+    { name: 'READ ME.txt', text: 'student-page.html: give this file to students. It opens in a browser without internet, and their answers stay on their device.\n'
+      + 'worksheet-to-print.html: open it and print it.\nteacher-answer-key.html: for the teacher only. Do not give it to students.\n' }
+  ];
 }
 
 /* HTML for the student worksheet. Everything dynamic is escaped with esc(). */
@@ -1765,13 +1942,26 @@ function sectionHtml(section, sectionIndex, index, view) {
     + wordBank + cards + '</div>';
 }
 
+/** At the end of every interactive page, whatever the plan, the brand or the age of the link. */
+const PAGE_AI_NOTE = 'This page was created with AI and may contain mistakes.';
+
+/** The top of a worksheet: the school's own name and colour, when it has them. */
+function heroHtml(worksheet, links) {
+  const brand = worksheet.brand || {};
+  const name = brand.name ? '<span>' + esc(brand.name) + '</span>' : (brand.plain ? '' : LOGO + '<span>Vocabloom</span>');
+  return '<div class="hero"' + (brand.colour ? ' style="background:' + esc(brand.colour) + '"' : '') + '>'
+    + (name ? '<div class="brand-mini">' + name + '</div>' : '') + '<h1>' + esc(worksheet.title) + '</h1>' + links + '</div>';
+}
+
 /** `view` = { listen, home }: read-aloud is available / the student's home page can be linked to. */
 function playerHtml(worksheet, index, view) {
   const hasScore = index.scoredIds.length > 0;
-  const privacyLink = location.protocol === 'file:' ? '' : ' &middot; <a href="privacy.html">Privacy</a>';
-  const homeLink = view.home ? ' &middot; <a href="#review">My review deck</a>' : '';
+  const privacyLink = location.protocol === 'file:' ? '' : '<a href="privacy.html">Privacy</a>';
+  const homeLink = view.home ? '<a href="#review">My review deck</a>' : '';
   const deckLink = view.home ? '<a class="hero-link" href="#review">My review deck</a>' : '';
-  return '<div class="hero"><div class="brand-mini">' + LOGO + '<span>Vocabloom</span></div><h1>' + esc(worksheet.title) + '</h1>' + deckLink + '</div>'
+  const plain = worksheet.brand && worksheet.brand.plain;
+  const footLinks = [plain ? '' : 'Made with Vocabloom', privacyLink, homeLink].filter(Boolean).join(' &middot; ');
+  return heroHtml(worksheet, deckLink)
     + '<div class="namebar"><input id="sname" type="text" placeholder="Your name" autocomplete="name" aria-label="Your name"><span class="date">' + new Date().toLocaleDateString('en-GB') + '</span></div>'
     + (hasScore ? '<div class="bar"><div class="t"><span>Score</span><span id="score"></span></div><div class="prog"><i id="pb"></i></div></div>' : '<div style="height:6px"></div>')
     + worksheet.sections.map((section, sectionIndex) => sectionHtml(section, sectionIndex, index, view)).join('')
@@ -1779,7 +1969,7 @@ function playerHtml(worksheet, index, view) {
     + '<div class="final" id="final" aria-live="polite"><div class="big" id="fscore"></div><div id="fdetail" style="margin:4px 0;font-size:14px"></div><div id="fmsg"></div><div class="next" id="fnext"></div></div>'
     + '<div id="mist"></div><div id="prac"></div><div id="deck"></div>'
     + '<div class="actions"><button class="sec" data-act="reset">Start over</button>' + (hasScore ? '<button data-act="all">Check all</button>' : '') + '</div>'
-    + '<p class="foot">Made with Vocabloom' + privacyLink + homeLink + '<br>Hints and explanations may be written with the help of AI.</p></div>';
+    + '<p class="foot">' + footLinks + '</p><p class="ai-note">' + PAGE_AI_NOTE + '</p></div>';
 }
 
 /*
@@ -2294,6 +2484,9 @@ function renderPlayer(root, rawWorksheet, options) {
   const speak = speaker.supported ? (text, button) => speaker.speak(text, button) : null;
   speaker.stop();
 
+  // For software that looks for it: the text on this page was written with the help of AI.
+  if (worksheet.aiAssisted) root.setAttribute('data-ai-assisted', 'true');
+  else root.removeAttribute('data-ai-assisted');
   root.innerHTML = playerHtml(worksheet, index, { listen: speaker.supported, home: Boolean(options.home) });
 
   /* ---------- reading the state of one question ---------- */
@@ -2621,6 +2814,7 @@ function recentListHtml(list, now) {
 function homeHtml(now) {
   return '<div class="hero"><div class="brand-mini">' + LOGO + '<span>Vocabloom</span></div><h1>Welcome back</h1></div>'
     + '<div class="pl home-top"><div id="deck"></div>'
+    + (loadLastSheet() ? '<a class="recent" href="#sheet"><span>My last sheet</span><small>student mode</small></a>' : '')
     + '<h3>Your worksheets</h3>' + recentListHtml(loadRecent(), now)
     + '<div class="actions"><button class="ghost" data-act="forget">' + FORGET_LABEL + '</button></div>'
     + '<p class="sub" style="text-align:center">Your answers, your review deck and this list are saved only on this device.</p>'
@@ -2669,19 +2863,170 @@ function renderHome(root) {
   draw();
 }
 
-/* Teacher step 1: choose a PDF, type the school access code, convert. */
+/* Logging in and out. The login token is kept for this browser tab only (session storage), never in local storage.
+ * The code itself is not kept. Next to the token is what the server said this person may do. It only decides
+ * what is shown: the server checks everything again. */
+
+const SESSION_KEY = 'vb-session';
+const ACCESS_KEY = 'vb-access';
+const NO_ACCESS = { kind: '', role: '', canShare: true, features: [], qrColour: '' };
+
+function rememberedSession() {
+  try { return sessionStorage.getItem(SESSION_KEY) || ''; } catch (error) { return ''; }
+}
+function rememberSession(token, access) {
+  try {
+    sessionStorage.setItem(SESSION_KEY, token);
+    sessionStorage.setItem(ACCESS_KEY, JSON.stringify(access));
+  } catch (error) { /* private mode: nothing to remember */ }
+}
+function forgetSession() {
+  try {
+    sessionStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(ACCESS_KEY);
+  } catch (error) { /* nothing to forget */ }
+}
+
+/** What the person who is logged in may do. */
+function currentAccess() {
+  try { return rememberedSession() ? Object.assign({}, NO_ACCESS, JSON.parse(sessionStorage.getItem(ACCESS_KEY))) : NO_ACCESS; } catch (error) { return NO_ACCESS; }
+}
+const mayUse = feature => currentAccess().features.indexOf(feature) !== -1;
+
+/** The headers of a request: JSON, and the login when there is one. */
+function apiHeaders() {
+  const headers = { 'content-type': 'application/json' };
+  if (rememberedSession()) headers.authorization = 'Bearer ' + rememberedSession();
+  return headers;
+}
+
+/** The JSON of a reply, or an Error with words for the user. `error.reply` has the status and the whole reply. */
+async function readReply(response) {
+  let body = {};
+  try { body = await response.json(); } catch (error) { /* not JSON: generic error below */ }
+  if (response.ok) return body;
+  const ended = response.status === 401 && rememberedSession();
+  if (ended) forgetSession();
+  const error = new Error(ended ? 'Your session has ended. Please enter your access code again.' : body.error || ('Server error (' + response.status + ')'));
+  error.reply = Object.assign({}, body, { status: response.status });
+  throw error;
+}
+
+/* Trades the access code for a session token. The code is sent once, here, and never kept. */
+async function login(code) {
+  const body = await readReply(await fetch('/api/session', { method: 'POST', headers: { 'x-access-code': code.trim() } }));
+  rememberSession(body.token, body.account);
+  return body.account;
+}
+
+/** Ends the login on the server too. Even if that fails, this tab forgets it, and the server ends it later. */
+async function logout() {
+  const headers = apiHeaders();
+  forgetSession();
+  try { await fetch('/api/session', { method: 'DELETE', headers }); } catch (error) { /* offline */ }
+}
+
+const messageOf = error => error.message || 'Something went wrong. Please try again.';
+
+/** The links everyone must be able to find without logging in. */
+const helpLinksHtml = () => '<p class="sub help-links"><a class="withdraw-link" href="#contract">Withdraw from contract here</a>'
+  + '<a href="#contract">Terminate a contract</a><a href="#lost-code">I lost my code</a>'
+  + '<a href="terms.html">Terms of use</a><a href="privacy.html">Privacy notice</a></p>';
+
+/* What a customer can do without logging in: withdraw from a contract, terminate it, or get a lost code again.
+ * The steps and the words of the buttons follow Article 11a of Directive 2011/83/EU. */
+
+async function sendHelp(body) {
+  return (await readReply(await fetch('/api/help', { method: 'POST', headers: apiHeaders(), body: JSON.stringify(body) }))).message;
+}
+
+/** A page of its own, with a heading and a way back. */
+function helpPageHtml(title, content) {
+  return '<div class="top"><div class="in">' + LOGO + '<div><h1>Vocabloom</h1><p>' + esc(title) + '</p></div></div></div>'
+    + '<div class="wrap help-page"><section class="panel"><h2>' + esc(title) + '</h2>' + content
+    + '<p class="sub"><a href="./">Back to Vocabloom</a> &middot; <a href="terms.html">Terms of use</a> &middot; <a href="privacy.html">Privacy notice</a></p></section></div>';
+}
+
+const emailFieldHtml = label => '<label class="f" for="h-email">' + esc(label) + '</label><input type="email" id="h-email" autocomplete="email" maxlength="254">';
+
+/** Runs a request from a page, shows the answer in its place, and keeps the form when it fails. */
+async function submitHelp(button, body, done) {
+  $('#h-err').hidden = true;
+  button.disabled = true;
+  try {
+    done(await sendHelp(body));
+  } catch (error) {
+    $('#h-err').textContent = messageOf(error);
+    $('#h-err').hidden = false;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function showHelpDone(message) {
+  const panel = $('.help-page .panel');
+  panel.innerHTML = '<h2 tabindex="-1">Received</h2><p role="status">' + esc(message) + '</p><p class="sub"><a href="./">Back to Vocabloom</a></p>';
+  $('h2', panel).focus();
+}
+
+const DECLARATIONS = {
+  withdraw: { start: 'Withdraw from contract here', text: 'I withdraw from my contract with Vocabloom.', confirm: 'Confirm withdrawal' },
+  cancel: { start: 'Terminate the contract here', text: 'I terminate my contract with Vocabloom. It stays active until the end of the period I have paid for.', confirm: 'Confirm termination' }
+};
+
+/** Step 1: which contract, and where the confirmation goes. */
+function renderContractPage(root, filled) {
+  const values = filled || { name: '', email: '', reference: '' };
+  document.title = 'Withdraw or terminate - Vocabloom';
+  root.innerHTML = helpPageHtml('Withdraw from or terminate a contract',
+    '<p>If you are a consumer, you can withdraw within 14 days of your order, without giving a reason. You can also terminate a subscription at any time. '
+    + 'You do not need your code here. If you have it, "My plan" does both at once.</p>'
+    + '<label class="f" for="h-name">Your name</label><input type="text" id="h-name" autocomplete="name" maxlength="80" value="' + esc(values.name) + '">'
+    + emailFieldHtml('The e-mail address you used for the order. We send the confirmation there.')
+    + '<label class="f" for="h-ref">The order number or the name of the plan</label><input type="text" id="h-ref" maxlength="120" autocomplete="off" value="' + esc(values.reference) + '">'
+    + '<p class="sub">The order number is in your purchase e-mail. It starts with cs_.</p>'
+    + '<div class="err" id="h-err" role="alert" hidden></div>'
+    + '<div class="btns"><button class="wide" data-kind="withdraw">' + DECLARATIONS.withdraw.start + '</button>'
+    + '<button class="ghost wide" data-kind="cancel">' + DECLARATIONS.cancel.start + '</button></div>');
+  $('#h-email').value = values.email;
+  root.querySelectorAll('[data-kind]').forEach(button => {
+    button.onclick = () => {
+      const next = { kind: button.dataset.kind, name: $('#h-name').value.trim(), email: $('#h-email').value.trim(), reference: $('#h-ref').value.trim() };
+      if (next.name && next.email) { renderContractConfirm(root, next); return; }
+      $('#h-err').textContent = 'Please enter your name and your e-mail address.';
+      $('#h-err').hidden = false;
+    };
+  });
+}
+
+/** Step 2: the declaration as it will be sent, with one button that confirms it. */
+function renderContractConfirm(root, values) {
+  const declaration = DECLARATIONS[values.kind];
+  root.innerHTML = helpPageHtml('Check your declaration',
+    '<div class="card"><p><b>&ldquo;' + esc(declaration.text) + '&rdquo;</b></p>'
+    + '<p>Name: ' + esc(values.name) + '<br>Order or plan: ' + esc(values.reference || 'not given') + '<br>Confirmation sent to: ' + esc(values.email) + '</p></div>'
+    + '<p class="sub">The date and time when you confirm will count. We send them to you by e-mail, with this text.</p>'
+    + '<div class="err" id="h-err" role="alert" hidden></div>'
+    + '<div class="btns"><button class="wide" id="h-go">' + declaration.confirm + '</button><button class="ghost wide" id="h-back">Change something</button></div>');
+  $('#h-back').onclick = () => renderContractPage(root, values);
+  $('#h-go').onclick = () => submitHelp($('#h-go'), { action: values.kind, name: values.name, email: values.email, reference: values.reference }, showHelpDone);
+}
+
+function renderLostCodePage(root) {
+  document.title = 'Lost code - Vocabloom';
+  root.innerHTML = helpPageHtml('I lost my code',
+    '<p>Enter the e-mail address of your first order. If it has an active plan, we will send your code there.</p>'
+    + emailFieldHtml('Your e-mail address')
+    + '<p class="sub">Did your school give you your code? Ask your school: only the person who bought the plan can make a new one.</p>'
+    + '<div class="err" id="h-err" role="alert" hidden></div>'
+    + '<div class="btns"><button class="wide" id="h-go">Send my code</button></div>');
+  $('#h-go').onclick = () => submitHelp($('#h-go'), { action: 'lost-code', email: $('#h-email').value.trim() }, showHelpDone);
+}
+
+/* Teacher step 1: choose a PDF, type the access code (once), convert. */
 
 const MAX_PDF_BYTES = 3.1 * 1024 * 1024;
 const LOADING_MESSAGES = ['Reading your PDF...', 'Finding the exercises...', 'Working out the answers...', 'Almost there...'];
-const ACCESS_CODE_KEY = 'vb-code';
-
-/* The access code is kept for this browser tab only (session storage), never in local storage. */
-function rememberedAccessCode() {
-  try { return sessionStorage.getItem(ACCESS_CODE_KEY) || ''; } catch (error) { return ''; }
-}
-function rememberAccessCode(code) {
-  try { sessionStorage.setItem(ACCESS_CODE_KEY, code); } catch (error) { /* private mode: nothing to remember */ }
-}
 
 /* Wording that fits the device: "Tap" on a phone, "Click" and "drop it here" where there is a mouse (see .touch-only and .mouse-only). */
 const TAP_OR_CLICK = '<span class="touch-only">tap</span><span class="mouse-only">click</span>';
@@ -2693,10 +3038,13 @@ function uploadStepHtml() {
     + '<p class="sub">Privacy: the PDF is sent to an AI service to be converted. Please do not upload files that contain students&rsquo; personal data. <a href="privacy.html" target="_blank" rel="noopener">Privacy notice</a></p>'
     + '<p class="sub">Student? <a href="#review">Open my review deck</a>.</p></div>'
     + '<div class="up-form"><label class="drop" id="drop"><input type="file" id="file" accept="application/pdf,.pdf"><span id="dropt">' + DROP_BOX_TEXT + '</span></label>'
-    + '<label class="f" for="code">School access code</label><input type="password" id="code" autocomplete="current-password" placeholder="Ask your school admin">'
+    + '<p class="sub">One conversion covers up to 2 pages. Document properties, such as the author, are removed before the AI reads the file.</p>'
+    + (rememberedSession() ? '' : '<label class="f" for="code">Access code</label><input type="password" id="code" autocomplete="current-password" placeholder="From your e-mail or your school">')
     + '<div class="err" id="err" role="alert" hidden></div>'
     + '<div class="btns"><button id="go" disabled>Convert to interactive page</button></div>'
-    + '<div class="btns"><button class="ghost" id="demo">Try the demo worksheet</button></div></div></section>';
+    + '<div class="btns"><button class="ghost" id="demo">Try the demo worksheet</button></div>'
+    + (rememberedSession() ? '<div class="btns"><button class="ghost" id="my-plan">My plan</button><button class="ghost" id="log-out">Log out</button></div>' : '')
+    + helpLinksHtml() + '</div></section>';
 }
 
 function showUploadError(message) {
@@ -2736,32 +3084,59 @@ function showLoadingOverlay() {
   return () => { clearInterval(timer); overlay.remove(); };
 }
 
-/**
- * Returns { worksheet, cached }. `cached` is true when the server already had a result for this exact PDF.
- * `fresh` asks for a new conversion instead (it uses AI credit again and replaces the saved result).
- */
-async function requestConversion(file, accessCode, fresh) {
-  const pdf = await fileToBase64(file);
-  const response = await fetch('/api/convert', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-access-code': accessCode },
-    body: JSON.stringify(fresh ? { pdf, fresh: true } : { pdf })
+/** Asks before something is used up. Resolves to true or false. Closing the box means "no". */
+function askToConfirm(title, text, yes) {
+  return new Promise(resolve => {
+    const overlay = document.createElement('div');
+    overlay.className = 'ov';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', title);
+    overlay.innerHTML = '<div class="box"><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p><div class="nav"><button class="sec" data-no>Cancel</button><button data-yes>' + esc(yes) + '</button></div></div>';
+    const close = showOverlay(overlay);
+    const answer = value => { close(); resolve(value); };
+    $('[data-yes]', overlay).onclick = () => answer(true);
+    $('[data-no]', overlay).onclick = () => answer(false);
+    overlay.addEventListener('click', event => { if (event.target === overlay) resolve(false); });
+    overlay.addEventListener('keydown', event => { if (event.key === 'Escape') resolve(false); });
+    $('[data-no]', overlay).focus();
   });
-  let body = {};
-  try { body = await response.json(); } catch (error) { /* not JSON: fall through to the generic error */ }
-  if (!response.ok) throw new Error(body.error || ('Server error (' + response.status + ')'));
-  return { worksheet: normaliseWorksheet(body.worksheet), cached: Boolean(body.cached) };
+}
+
+/** The user chose not to go on. It is not an error, so nothing is shown. */
+class Stopped extends Error {}
+
+/**
+ * Returns { worksheet, cached, personalData }. `cached` is true when the server already had a result for this
+ * exact PDF. `options.fresh` asks for a new conversion instead (it uses a conversion again). A PDF that uses
+ * more than one conversion is only converted after the user agrees.
+ */
+async function requestConversion(file, options) {
+  const pdf = await fileToBase64(file);
+  const send = async extra => readReply(await fetch('/api/convert', {
+    method: 'POST', headers: apiHeaders(), body: JSON.stringify(Object.assign({ pdf }, options, extra))
+  }));
+  let body;
+  try {
+    body = await send({});
+  } catch (error) {
+    const reply = error.reply || {};
+    if (reply.status !== 409 || !reply.conversions) throw error;
+    if (!(await askToConfirm('This is a longer PDF', reply.error, 'Continue'))) throw new Stopped();
+    body = await send({ conversions: reply.conversions });
+  }
+  return { worksheet: normaliseWorksheet(body.worksheet), cached: Boolean(body.cached), personalData: Boolean(body.personalData) };
 }
 
 /** "Convert again" in the review step. Errors are shown as a short message, since the upload screen is gone. */
 async function convertAgain(session, nav) {
   const hideOverlay = showLoadingOverlay();
   try {
-    const result = await requestConversion(session.file, rememberedAccessCode(), true);
-    Object.assign(session, { worksheet: result.worksheet, cached: result.cached, shortLink: null });
+    const result = await requestConversion(session.file, { fresh: true });
+    Object.assign(session, result, { shortLink: null });
     nav.go(2);
   } catch (error) {
-    toast(error.message || 'Something went wrong. Please try again.');
+    if (!(error instanceof Stopped)) toast(messageOf(error));
   } finally {
     hideOverlay();
   }
@@ -2769,7 +3144,6 @@ async function convertAgain(session, nav) {
 
 function renderUploadStep(session, nav) {
   $('#stage').innerHTML = uploadStepHtml();
-  $('#code').value = rememberedAccessCode();
 
   function chooseFile(file) {
     $('#err').hidden = true;
@@ -2787,15 +3161,21 @@ function renderUploadStep(session, nav) {
       showUploadError('Open the Vocabloom website to convert PDFs. This copy was opened as a plain file.');
       return;
     }
-    const code = $('#code').value;
-    rememberAccessCode(code);
     const hideOverlay = showLoadingOverlay();
     try {
-      const result = await requestConversion(session.file, code);
-      Object.assign(session, { worksheet: result.worksheet, cached: result.cached, shortLink: null });
+      if (!rememberedSession()) {
+        const access = await login($('#code') ? $('#code').value : '');
+        if (access.role === 'student') {
+          await logout();
+          throw new Error('This is a student code. Go back to the start and choose "I am a student".');
+        }
+      }
+      Object.assign(session, await requestConversion(session.file, {}), { shortLink: null });
       nav.go(2);
     } catch (error) {
-      showUploadError(error.message || 'Something went wrong. Please try again.');
+      // After a login that has ended, the field for the code has to come back. The chosen file stays.
+      if (!rememberedSession() && !$('#code')) renderUploadStep(session, nav);
+      if (!(error instanceof Stopped)) showUploadError(messageOf(error));
     } finally {
       hideOverlay();
     }
@@ -2805,7 +3185,7 @@ function renderUploadStep(session, nav) {
     try {
       const response = await fetch('demo.json');
       if (!response.ok) throw new Error('demo missing');
-      Object.assign(session, { worksheet: normaliseWorksheet(await response.json()), file: null, cached: false, shortLink: null });
+      Object.assign(session, { worksheet: normaliseWorksheet(await response.json()), file: null, cached: false, personalData: false, shortLink: null });
       nav.go(2);
     } catch (error) {
       showUploadError('The demo needs the website to be running (it cannot load from a plain file).');
@@ -2813,6 +3193,7 @@ function renderUploadStep(session, nav) {
   }
 
   $('#file').onchange = event => chooseFile(event.target.files[0]);
+  if (session.file) chooseFile(session.file);   // back on this screen, for example after a login ended
   // The whole panel accepts a dropped file, and the box lights up while one is over it.
   const dropZone = $('#drop');
   const panel = $('.up');
@@ -2831,6 +3212,13 @@ function renderUploadStep(session, nav) {
   });
   $('#go').onclick = convert;
   $('#demo').onclick = loadDemo;
+  // Only someone who has logged in has a plan to look at.
+  if (rememberedSession() && $('#my-plan')) {
+    const again = () => renderUploadStep(session, nav);
+    const openPlan = () => renderAccount({ stage: $('#stage'), onBack: again, onPlans: () => showPlans($('#stage'), 'teacher', again, openPlan) });
+    $('#my-plan').onclick = openPlan;
+    $('#log-out').onclick = async () => { await logout(); again(); };
+  }
 }
 
 /* Teacher step 2: check and edit what the AI built before sharing it. */
@@ -2892,11 +3280,15 @@ function sectionEditorHtml(section, sectionIndex) {
 const cachedNoteHtml = '<div class="note ok" id="cachednote"><b>Saved result.</b> This PDF was converted before, so you are seeing that result and no AI credit was used. '
   + 'If it does not look right, <button class="ghost sm" id="again" style="margin-left:4px">Convert again</button></div>';
 
-function reviewHtml(worksheet, cached) {
+/** The AI saw something about a real person. The server kept nothing, and the teacher must remove it before sharing. */
+const personalDataNoteHtml = '<div class="err" role="alert"><b>This PDF seems to have personal data about a real person.</b> Nothing was saved on our server. '
+  + 'Delete that text below before you share, or start again with a file without it.</div>';
+
+function reviewHtml(worksheet, cached, personalData) {
   const keyNote = worksheet.answerKeyFound
     ? '<div class="note ok"><b>Answer key found.</b> The correct answers come from your PDF.</div>'
     : '<div class="note warn"><b>No answer key in the PDF.</b> The AI worked out the answers itself. Please check them before sharing.</div>';
-  return '<section class="panel"><h2>Review the exercises</h2>' + keyNote + (cached ? cachedNoteHtml : '')
+  return '<section class="panel"><h2>Review the exercises</h2>' + (personalData ? personalDataNoteHtml : '') + keyNote + (cached ? cachedNoteHtml : '')
     + '<p class="sub">The AI can make mistakes. Check the questions, answers, hints and explanations before you share the link.</p>'
     + '<label class="f">Worksheet title</label><input type="text" data-wf="title" value="' + esc(worksheet.title) + '">'
     + worksheet.sections.map(sectionEditorHtml).join('')
@@ -2920,7 +3312,7 @@ const ITEM_FIELD_UPDATERS = {
 
 function renderReviewStep(session, nav) {
   const stage = $('#stage');
-  stage.innerHTML = reviewHtml(session.worksheet, session.cached && session.file);
+  stage.innerHTML = reviewHtml(session.worksheet, session.cached && session.file, session.personalData);
 
   const sectionOf = element => {
     const box = element.closest('.xsec');
@@ -2983,13 +3375,19 @@ function renderReviewStep(session, nav) {
 
 const LONG_LINK_CHARS = 6000;
 
+/** The buttons of the plans that include printing and the offline pack. */
+function packsHtml() {
+  return (mayUse('print-pack') ? '<button class="sec" id="pr1">Print the worksheet</button><button class="sec" id="pr2">Print the answer key</button>' : '')
+    + (mayUse('offline-pack') ? '<button class="sec" id="zip">Download the offline pack</button>' : '');
+}
+
 /** `canShare`: the device has its own share sheet (iPhone, Android, Windows), which is the easiest way to send a link. */
 function shareHtml(canShare) {
   return '<section class="panel share"><div class="share-main"><h2>Share with your students</h2><p class="lead">Send them the link. It opens on any phone, no login needed.</p>'
     + '<div class="linkbox"><input type="text" id="lnk" readonly value="Preparing link..." aria-label="Link to share"><button id="cl">Copy</button></div>'
     + '<div class="note warn" id="long" hidden></div>'
     + '<div class="btns">' + (canShare ? '<button class="wide" id="sh">Share&hellip;</button>' : '')
-    + '<button class="sec" id="dl">Download as a file</button><button class="ghost" id="op">Open student view</button></div>'
+    + '<button class="sec" id="dl">Download as a file</button><button class="ghost" id="op">Open student view</button>' + packsHtml() + '</div>'
     + '<div id="short"></div>'
     + '<p class="lead" style="margin:0">Paste the link into Google Classroom, WhatsApp or anywhere else. Answers stay on each student\'s phone, so there is nothing for you to collect.</p></div>'
     + '<aside class="share-preview" aria-label="What students see"><p class="sub">What students see</p><div class="phone"><div id="pv"></div></div></aside>'
@@ -3027,22 +3425,14 @@ async function shortLinksAvailable() {
 }
 
 /** Asks the server to keep the worksheet and returns { id, days }. */
-async function requestShortLink(worksheet, accessCode) {
-  const response = await fetch('/api/share', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-access-code': accessCode },
-    body: '{"worksheet":' + slimJSON(worksheet) + '}'
-  });
-  let body = {};
-  try { body = await response.json(); } catch (error) { /* not JSON: fall through to the generic error */ }
-  if (!response.ok) throw new Error(body.error || ('Server error (' + response.status + ')'));
-  return body;
+async function requestShortLink(worksheet) {
+  return readReply(await fetch('/api/share', { method: 'POST', headers: apiHeaders(), body: '{"worksheet":' + slimJSON(worksheet) + '}' }));
 }
 
 function shortLinkHtml(needsCode) {
   return '<div class="shortbox"><h3>Short link and QR code</h3>'
     + '<p class="sub">Handy for the classroom screen or a printed sheet. To keep the link short, Vocabloom stores a copy of this worksheet on its server for a limited time. Student answers are never sent there.</p>'
-    + (needsCode ? '<label class="f" for="scode">School access code</label><input type="password" id="scode" autocomplete="current-password" placeholder="Ask your school admin">' : '')
+    + (needsCode ? '<label class="f" for="scode">Access code</label><input type="password" id="scode" autocomplete="current-password" placeholder="From your e-mail or your school">' : '')
     + '<div class="err" id="serr" role="alert" hidden></div>'
     + '<div class="btns"><button id="mk">Create short link and QR code</button></div>'
     + '<div id="made" hidden>'
@@ -3058,7 +3448,7 @@ function showQrLarge(matrix, link) {
   overlay.className = 'ov';
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-label', 'QR code');
-  overlay.innerHTML = '<div class="box qrbig"><div class="qr">' + qrSvg(matrix) + '</div><p class="qrlink">' + esc(link) + '</p><div class="nav"><button class="sec" id="qclose">Close</button></div></div>';
+  overlay.innerHTML = '<div class="box qrbig"><div class="qr">' + qrSvg(matrix, currentAccess().qrColour) + '</div><p class="qrlink">' + esc(link) + '</p><div class="nav"><button class="sec" id="qclose">Close</button></div></div>';
   const close = showOverlay(overlay);
   $('#qclose', overlay).onclick = close;
   $('#qclose', overlay).focus();
@@ -3066,7 +3456,7 @@ function showQrLarge(matrix, link) {
 
 function downloadQrPng(matrix, name) {
   const canvas = document.createElement('canvas');
-  qrDrawCanvas(canvas, matrix, 1024);
+  qrDrawCanvas(canvas, matrix, 1024, currentAccess().qrColour);
   canvas.toBlob(blob => {
     if (blob) { downloadBlob(name, blob); toast('Downloaded'); } else toast('Could not make the image');
   }, 'image/png');
@@ -3076,13 +3466,13 @@ function downloadQrPng(matrix, name) {
 function setUpShortLink(session, box) {
   const worksheet = session.worksheet;
   const worksheetKey = hash(slimJSON(worksheet));
-  const needsCode = !rememberedAccessCode();
+  const needsCode = !rememberedSession();
   box.innerHTML = shortLinkHtml(needsCode);
 
   function showResult(result) {
     const link = shortLinkUrl(result.id);
     const matrix = qrMatrix(link);
-    $('#qr').innerHTML = qrSvg(matrix);
+    $('#qr').innerHTML = qrSvg(matrix, currentAccess().qrColour);
     $('#slnk').value = link;
     $('#sinfo').textContent = 'Students who open this link load the worksheet from Vocabloom, and their answers still stay on their own phones. The link stops working after ' + result.days + ' days.';
     $('#made').hidden = false;
@@ -3094,16 +3484,16 @@ function setUpShortLink(session, box) {
   async function create() {
     $('#serr').hidden = true;
     const typed = needsCode ? $('#scode').value : '';
-    if (typed) rememberAccessCode(typed);
     const button = $('#mk');
     button.disabled = true;
     try {
-      const result = await requestShortLink(worksheet, rememberedAccessCode());
+      if (!rememberedSession()) await login(typed);
+      const result = await requestShortLink(worksheet);
       session.shortLink = { key: worksheetKey, id: result.id, days: result.days };
       showResult(session.shortLink);
       button.textContent = 'Create a new short link';
     } catch (error) {
-      $('#serr').textContent = error.message || 'Something went wrong. Please try again.';
+      $('#serr').textContent = messageOf(error);
       $('#serr').hidden = false;
     } finally {
       button.disabled = false;
@@ -3129,6 +3519,16 @@ async function renderShareStep(session, nav) {
   $('#b1').onclick = () => { session.worksheet = null; session.file = null; session.shortLink = null; nav.go(1); };
   $('#b2').onclick = () => nav.go(2);
   $('#dl').onclick = () => { downloadTextFile(slug(worksheet.title) + '.html', buildStandalonePage(worksheet)); toast('Downloaded'); };
+  if ($('#pr1')) {
+    $('#pr1').onclick = () => printWorksheet(worksheet, false);
+    $('#pr2').onclick = () => printWorksheet(worksheet, true);
+  }
+  if ($('#zip')) {
+    $('#zip').onclick = () => {
+      downloadBlob(slug(worksheet.title) + '.zip', new Blob(makeZip(offlinePackFiles(worksheet)), { type: 'application/zip' }));
+      toast('Downloaded');
+    };
+  }
 
   let link = '';
   try {
@@ -3141,7 +3541,7 @@ async function renderShareStep(session, nav) {
   $('#op').onclick = () => { if (link) window.open(link, '_blank', 'noopener'); };
   if (canShare) $('#sh').onclick = () => { if (link) shareWithDevice(worksheet.title, bestLink(session, link)); };
 
-  const canShorten = await shortLinksAvailable();
+  const canShorten = currentAccess().canShare && await shortLinksAvailable();
   if (thisRender !== session.shareRender || !$('#short')) return;   // the teacher already moved on
   if (canShorten) setUpShortLink(session, $('#short'));
   if (link.length >= LONG_LINK_CHARS) {
@@ -3149,6 +3549,441 @@ async function renderShareStep(session, nav) {
     note.innerHTML = 'This link is very long. WhatsApp and some apps may cut it. '
       + (canShorten ? 'Create a short link below, or use <b>Download</b> and send the file instead.' : 'Use <b>Download</b> and send the file instead.');
     note.hidden = false;
+  }
+}
+
+/* The start screen (who is using Vocabloom), the plans, and the order page. The numbers must match lib/plans.js:
+ * test/offers.test.js checks it. A plan gets a button only when the server says it can be bought. */
+
+const OFFERS = {
+  teacher: {
+    title: 'Teacher', price: 11.5, conversions: 30, per: 'month', trialDays: 7, trialPages: 10, action: 'Subscribe',
+    lines: ['30 conversions a month', 'Renews every month until you stop it', 'Short links and QR codes for your students']
+  },
+  credits: {
+    title: 'Credit pack', price: 16.5, conversions: 50, action: 'Buy',
+    lines: ['50 conversions', 'One payment, no renewal', 'Valid for 12 months', 'Short links and QR codes for your students']
+  },
+  'credits-200': {
+    title: 'Credit pack, large', price: 56, conversions: 200, action: 'Buy',
+    lines: ['200 conversions', 'One payment, no renewal', 'Valid for 12 months', 'Short links and QR codes for your students']
+  },
+  student: {
+    title: 'Student', price: 8.9, conversions: 20, per: 'month', action: 'Subscribe',
+    lines: ['20 sheets a month: one each school day, with up to 2 pages', 'Renews every month until you stop it', 'A code for one student, who cannot share the page',
+      'Bought by a parent, guardian or school, never by the student alone']
+  },
+  school: {
+    title: 'School, basic', price: 160, conversions: 1000, teachers: 15, per: '12 months', action: 'Buy',
+    lines: ['1,000 conversions for the school', 'Up to 15 teachers, each with their own code', 'One payment for 12 months, no renewal', 'Short links and QR codes']
+  },
+  'school-plus': {
+    title: 'School, plus', price: 315, conversions: 2000, teachers: 40, per: '12 months', action: 'Buy',
+    lines: ['2,000 conversions for the school', 'Up to 40 teachers, each with their own code', 'QR codes in your school colour', 'One payment for 12 months, no renewal', 'Short links and QR codes']
+  },
+  academy: {
+    title: 'Academy or publisher', price: 775, conversions: 5000, teachers: 40, per: '12 months', action: 'Buy',
+    lines: ['5,000 conversions', 'Up to 40 teachers, each with their own code', 'Worksheets without the Vocabloom name', 'Printable worksheets and answer keys, and offline packs',
+      'QR codes in your colour', 'One payment for 12 months, no renewal', 'Short links and QR codes']
+  }
+};
+const OFFER_GROUPS = { teacher: ['teacher', 'credits', 'credits-200'], school: ['school', 'school-plus', 'academy'], student: ['student'] };
+const PAGES_NOTE = 'One conversion covers up to 2 pages. A longer PDF uses more, and we always ask you first.';
+
+/** A price as the customer reads it, including VAT: "€160", "€11.50". */
+function priceText(amount) {
+  return '€' + (Number.isInteger(amount) ? String(amount) : amount.toFixed(2));
+}
+
+const fullPrice = offer => priceText(offer.price) + (offer.per ? (offer.per === 'month' ? ' per month' : ' for ' + offer.per) : ' in total');
+
+/** What can be bought right now. Without an answer from the server, nothing can. */
+async function loadShop() {
+  try {
+    return await readReply(await fetch('/api/checkout'));
+  } catch (error) {
+    return { plans: [], trials: [], countries: {}, consents: {}, studentMode: false };
+  }
+}
+
+function planCardHtml(plan) {
+  const offer = OFFERS[plan];
+  return '<article class="card offer"><h3>' + esc(offer.title) + '</h3><p class="price">' + esc(fullPrice(offer)) + '</p>'
+    + '<ul>' + offer.lines.map(line => '<li>' + esc(line) + '</li>').join('') + '</ul>'
+    + '<div class="btns" data-buy="' + esc(plan) + '"><p class="sub">Checking&hellip;</p></div></article>';
+}
+
+const planGroupHtml = (title, plans) => '<h3>' + esc(title) + '</h3><div class="offers">' + plans.map(planCardHtml).join('') + '</div>';
+
+function addBuyButtons(stage, shop, onBack) {
+  stage.querySelectorAll('[data-buy]').forEach(slot => {
+    const plan = slot.dataset.buy;
+    slot.textContent = '';
+    const add = (label, className, trial) => {
+      const button = document.createElement('button');
+      button.textContent = label;
+      button.className = className;
+      button.onclick = () => renderOrder(stage, shop, { plan, trial }, onBack);
+      slot.append(button);
+    };
+    if (shop.plans.indexOf(plan) === -1) { slot.innerHTML = '<p class="sub">Not on sale yet</p>'; return; }
+    if (shop.trials.indexOf(plan) !== -1 && !rememberedSession()) {
+      add('Try it free for ' + OFFERS[plan].trialDays + ' days (' + OFFERS[plan].trialPages + ' pages)', '', true);
+      add(OFFERS[plan].action + ' without the trial', 'ghost', false);
+    } else add(OFFERS[plan].action, '', false);
+  });
+}
+
+/** Shows the plans, the teacher's or the school's first. `onCode` opens the upload step with an access code. */
+async function showPlans(stage, focus, onCode, onBack) {
+  const groups = { teacher: planGroupHtml('For teachers', OFFER_GROUPS.teacher), school: planGroupHtml('For schools', OFFER_GROUPS.school) };
+  stage.innerHTML = '<section class="panel plans"><h2>Plans</h2>'
+    + '<p class="sub">The price shown is the total you pay, including any VAT. Vocabloom is sold in the European Union only. '
+    + 'You can pay by card and with the other methods shown on the payment page. ' + esc(PAGES_NOTE) + '</p>'
+    + (focus === 'school' ? groups.school + groups.teacher : groups.teacher + groups.school)
+    + planGroupHtml('For students', OFFER_GROUPS.student)
+    + '<div class="btns"><button id="have-code">' + (rememberedSession() ? 'Convert a worksheet' : 'I have an access code') + '</button></div>'
+    + '<div class="btns"><button class="ghost" id="plans-back">Back</button></div>' + helpLinksHtml() + '</section>';
+  $('#have-code').onclick = onCode;
+  $('#plans-back').onclick = onBack;
+  const panel = $('.plans', stage);
+  const shop = await loadShop();
+  if (panel.isConnected) addBuyButtons(stage, shop, () => showPlans(stage, focus, onCode, onBack));
+}
+
+/* ---------- the order page ---------- */
+
+/** How long the contract lasts and what it costs, in full, as the law asks for right before the button. */
+function orderTermsHtml(offer, trial) {
+  const lines = [];
+  if (trial) {
+    lines.push('Today you pay nothing. Your trial lasts ' + offer.trialDays + ' days and covers ' + offer.trialPages + ' pages in total.',
+      'After that, the plan starts by itself and costs ' + priceText(offer.price) + ' each month. We remind you before the trial ends.');
+  } else if (offer.per === 'month') lines.push('You pay ' + priceText(offer.price) + ' now, and then ' + priceText(offer.price) + ' each month.');
+  else lines.push('You pay ' + priceText(offer.price) + ' once. It lasts 12 months and does not renew.');
+  if (offer.per === 'month') {
+    lines.push('The contract has no end date and no minimum period. You can stop it at any time in "My plan", and it then ends with the period you have paid for.', 'We remind you by e-mail before each renewal.');
+  }
+  return '<ul>' + lines.map(line => '<li>' + esc(line) + '</li>').join('') + '</ul>';
+}
+
+function withdrawalInfoHtml(consumer) {
+  if (!consumer) return '<p class="sub">This plan is for schools and other organisations. The consumer right to withdraw does not apply to it.</p>';
+  return '<h3>Your right to withdraw</h3><p class="sub">You can withdraw from this contract within 14 days of your order, without giving a reason. '
+    + 'Choose &ldquo;Withdraw from contract here&rdquo;, which is on the first page, on the plans page and in &ldquo;My plan&rdquo;. You do not need to log in. '
+    + 'We will confirm it by e-mail with the date and the time. You can also use the <a href="terms.html#withdrawal-form" target="_blank" rel="noopener">model withdrawal form</a>. '
+    + 'We refund you within 14 days. If you ask us to start now, you pay a share of the price for what you have used until you withdraw. '
+    + 'If nothing is used, you get everything back.</p>';
+}
+
+/** Each confirmation has its own box, and every box starts empty. */
+function consentsHtml(consents) {
+  return consents.map(({ name, text }) => '<label class="tick"><input type="checkbox" data-consent="' + esc(name) + '"><span>' + esc(text) + '</span></label>').join('');
+}
+
+const ORDER_PAGES = {
+  terms: [['terms.html', 'Terms of use'], ['privacy.html', 'Privacy notice']],
+  organisation: [['school-agreement.html', 'Data processing agreement']],
+  guardian: [['student-privacy.html', 'Student privacy page']]
+};
+
+function renderOrder(stage, shop, { plan, trial }, onBack) {
+  const offer = OFFERS[plan];
+  const consents = shop.consents[plan];
+  const pages = consents.reduce((list, { name }) => list.concat(ORDER_PAGES[name] || []), []);
+  const countries = Object.keys(shop.countries).map(code => '<option value="' + esc(code) + '">' + esc(shop.countries[code]) + '</option>').join('');
+  stage.innerHTML = '<section class="panel order"><h2 tabindex="-1">Your order</h2>'
+    + (currentAccess().role === 'owner' ? '<div class="note ok">This will be added to your account. Your access code stays the same.</div>' : '')
+    + '<label class="f" for="o-country">Your country</label><select id="o-country"><option value="">Choose&hellip;</option>' + countries + '</select>'
+    + '<p class="sub">It must be the country of your billing address.</p>'
+    + (trial ? '<label class="f" for="o-email">Your e-mail address</label><input type="email" id="o-email" autocomplete="email" maxlength="254">'
+      + '<p class="sub">There is one free trial for each e-mail address and card.</p>' : '')
+    + consentsHtml(consents)
+    + '<p class="sub">Please read: ' + pages.map(([href, label]) => '<a href="' + href + '" target="_blank" rel="noopener">' + label + '</a>').join(' &middot; ') + '</p>'
+    + withdrawalInfoHtml(!consents.some(({ name }) => name === 'organisation'))
+    + '<div class="card offer summary"><h3>' + esc(offer.title) + '</h3><p class="price">' + esc(fullPrice(offer)) + '</p>'
+    + '<ul>' + offer.lines.map(line => '<li>' + esc(line) + '</li>').join('') + '<li>' + esc(PAGES_NOTE) + '</li></ul>'
+    + '<h4>Price and length</h4>' + orderTermsHtml(offer, trial) + '</div>'
+    + '<div class="err" id="o-err" role="alert" hidden></div>'
+    + '<div class="btns"><button class="wide" id="o-go">Order with obligation to pay</button></div>'
+    + '<p class="sub">You enter your payment details on the next page, which is run by Stripe.</p>'
+    + '<div class="btns"><button class="ghost" id="o-back">Back</button></div></section>';
+  window.scrollTo(0, 0);
+  $('h2', stage).focus({ preventScroll: true });
+  $('#o-back').onclick = onBack;
+  $('#o-go').onclick = async () => {
+    const button = $('#o-go');
+    $('#o-err').hidden = true;
+    button.disabled = true;
+    try {
+      const { url } = await readReply(await fetch('/api/checkout', {
+        method: 'POST',
+        headers: apiHeaders(),
+        body: JSON.stringify({
+          plan,
+          trial,
+          country: $('#o-country').value,
+          email: trial ? $('#o-email').value.trim() : undefined,
+          consents: Array.from(stage.querySelectorAll('[data-consent]:checked')).map(box => box.dataset.consent)
+        })
+      }));
+      location.href = url;
+    } catch (error) {
+      button.disabled = false;
+      $('#o-err').textContent = messageOf(error);
+      $('#o-err').hidden = false;
+    }
+  };
+}
+
+/* ---------- the first screen ---------- */
+
+/** Who is using Vocabloom. `onCode` opens the upload step for teachers and schools. */
+function showStartScreen(stage, onCode) {
+  const again = () => showStartScreen(stage, onCode);
+  stage.innerHTML = '<section class="panel start"><h2>Who is using Vocabloom?</h2>'
+    + '<p class="sub">Pick the option that fits you. You can see the plans first.</p>'
+    + '<div class="btns"><button id="who-teacher">I am a teacher</button></div>'
+    + '<div class="btns"><button id="who-school">I am a school</button></div>'
+    + '<div class="btns"><button class="ghost" id="who-student">I am a student</button></div>' + helpLinksHtml() + '</section>';
+  $('#who-teacher').onclick = () => showPlans(stage, 'teacher', onCode, again);
+  $('#who-school').onclick = () => showPlans(stage, 'school', onCode, again);
+  $('#who-student').onclick = () => showStudentScreen(stage, again);
+}
+
+/* Student mode: a student turns their own sheet into a page to practise with. There is nothing to share. The
+ * sheet is kept only on this device, so it can be opened again. The server checks every rule. */
+
+function studentFormHtml() {
+  return '<section class="panel"><h2>Student mode</h2>'
+    + '<p>You can convert one sheet each school day, with up to 2 pages.</p>'
+    + '<div class="note warn"><b>Keep it private.</b> Do not use a sheet with names, marks, photos, addresses, or anything about health, religion or family. '
+    + '<a href="student-privacy.html" target="_blank" rel="noopener">What happens to my sheet?</a></div>'
+    + (rememberedSession() ? '' : '<label class="f" for="st-code">Your student code</label><input type="password" id="st-code" autocomplete="current-password">')
+    + '<label class="f" for="st-file">Your sheet (PDF)</label><input type="file" id="st-file" accept="application/pdf,.pdf">'
+    + '<label class="tick"><input type="checkbox" id="st-ok"><span>I checked: my sheet has no personal data about me or anyone else.</span></label>'
+    + '<div class="err" id="st-err" role="alert" hidden></div>'
+    + '<div class="btns"><button class="wide" id="st-go">Make my practice page</button></div>'
+    + (loadLastSheet() ? '<div class="btns"><a class="button-link" href="#sheet">Open my last sheet</a></div>' : '')
+    + (rememberedSession() ? '<div class="btns"><button class="ghost" id="st-out">Log out</button></div>' : '')
+    + '<div class="btns"><button class="ghost" id="st-back">Back</button></div>'
+    + '<p class="sub">The AI can make mistakes. If something looks wrong, ask your teacher.</p></section>';
+}
+
+async function showStudentScreen(stage, onBack) {
+  stage.innerHTML = '<section class="panel"><h2>Student mode</h2><p class="sub" role="status">One moment&hellip;</p></section>';
+  const panel = $('.panel', stage);
+  const shop = await loadShop();
+  if (!panel.isConnected) return;
+  if (!shop.studentMode) {
+    stage.innerHTML = '<section class="panel"><h2>Student mode</h2><p>Student mode is not open yet. Your teacher can send you worksheets to practise with.</p>'
+      + '<div class="btns"><button class="ghost" id="st-back">Back</button></div></section>';
+    $('#st-back').onclick = onBack;
+    return;
+  }
+
+  // Someone else's login in this tab must not be used here.
+  if (rememberedSession() && currentAccess().role !== 'student') await logout();
+  stage.innerHTML = studentFormHtml();
+  const fail = message => { $('#st-err').textContent = message; $('#st-err').hidden = false; };
+  $('#st-back').onclick = onBack;
+  if ($('#st-out')) $('#st-out').onclick = async () => { await logout(); showStudentScreen(stage, onBack); };
+  $('#st-go').onclick = async () => {
+    $('#st-err').hidden = true;
+    const file = $('#st-file').files[0];
+    const problem = file ? problemWithFile(file) : 'Please choose your sheet.';
+    if (problem) { fail(problem); return; }
+    if (!$('#st-ok').checked) { fail('Please check your sheet, then tick the box.'); return; }
+    const hideOverlay = showLoadingOverlay();
+    try {
+      if (!rememberedSession()) {
+        const access = await login($('#st-code').value);
+        if (access.role !== 'student') { await logout(); throw new Error('This is not a student code. Ask the person who gave it to you.'); }
+      }
+      const { worksheet } = await requestConversion(file, { noPersonalData: true });
+      saveLastSheet(worksheet);
+      location.hash = '#sheet';
+    } catch (error) {
+      fail(messageOf(error));
+    } finally {
+      hideOverlay();
+    }
+  };
+}
+
+/* My plan: every contract with its balance, and what its owner can do. The server checks every action.
+ *   "Terminate the contract here" stops the renewal; access continues until the end of the paid period.
+ *   "Withdraw from contract here" ends a contract at once. Its words and steps follow Article 11a of Directive
+ *   2011/83/EU. The person is logged in, so the name and the contract do not have to be typed again. */
+
+async function accountRequest(body) {
+  return readReply(await fetch('/api/account', body
+    ? { method: 'POST', headers: apiHeaders(), body: JSON.stringify(body) }
+    : { method: 'GET', headers: apiHeaders() }));
+}
+
+async function teamRequest(method, body) {
+  return readReply(await fetch('/api/team', { method, headers: apiHeaders(), body: JSON.stringify(body) }));
+}
+
+function contractDates(contract) {
+  if (contract.trial) return 'Free trial until ' + contract.until + (contract.cancelled ? '. It will not continue.' : '. The plan then starts by itself.');
+  if (!contract.until) return 'No end date';
+  if (contract.renews && !contract.cancelled) return 'Renews on ' + contract.until;
+  return 'Active until ' + contract.until + (contract.renews ? '. It will not renew.' : '');
+}
+
+function contractHtml(contract, index) {
+  const { left, limit, unit } = contract.balance;
+  const actions = (contract.canCancel ? '<button class="ghost" data-do="cancel" data-i="' + index + '">Terminate the contract here</button>' : '')
+    + (contract.canResume ? '<button class="ghost" data-do="resume" data-i="' + index + '">Turn the renewal on again</button>' : '')
+    + (contract.canWithdraw ? '<button class="ghost" data-do="withdraw" data-i="' + index + '">Withdraw from contract here</button>' : '');
+  return '<div class="card offer"><h3>' + esc(contract.name) + '</h3>'
+    + '<p class="price">' + left + ' of ' + limit + ' ' + esc(unit) + ' left</p><p>' + esc(contractDates(contract)) + '</p>'
+    + (contract.id.indexOf('cs_') === 0 ? '<p class="sub order-id">Order: ' + esc(contract.id) + '</p>' : '')
+    + (actions ? '<div class="btns">' + actions + '</div>' : '') + '<div data-confirm="' + index + '"></div></div>';
+}
+
+const ACTION_STEPS = {
+  cancel: contract => ['This stops the renewal. You keep access until ' + contract.until + '.', 'Confirm termination'],
+  resume: contract => ['Your plan will renew again on ' + contract.until + '.', 'Confirm renewal'],
+  withdraw: contract => ['“I withdraw from my contract with Vocabloom.” Contract: ' + contract.name + '. Your access to it ends now. '
+    + 'We send the confirmation, with the date and time, to the e-mail address of your order.', 'Confirm withdrawal']
+};
+
+function teamHtml(team) {
+  if (!team) return '';
+  const used = role => team.members.filter(member => member.role === role).length;
+  const free = role => team.seats[role] - used(role);
+  const roles = ['teacher', 'student'].filter(role => free(role) > 0);
+  return '<h3>Team codes</h3><p class="sub">'
+    + (team.seats.teacher ? 'Besides you, ' + team.seats.teacher + ' teachers can have their own code. In use: ' + used('teacher') + '. ' : '')
+    + (team.seats.student ? 'Your plan has ' + team.seats.student + ' student code. To replace it, remove it and make a new one.' : '') + '</p>'
+    + team.members.map(member => '<div class="member"><span>' + esc(member.label) + '<small>' + esc(member.role) + ', since ' + esc(member.createdAt.slice(0, 10)) + '</small></span>'
+      + '<button class="danger sm" data-remove="' + esc(member.id) + '" aria-label="Remove ' + esc(member.label) + '">Remove</button></div>').join('')
+    + (roles.length
+      ? '<label class="f" for="t-label">A label for the new code, such as &ldquo;Room 4&rdquo;. Please do not use a full name.</label><input type="text" id="t-label" maxlength="40" autocomplete="off">'
+        + '<div class="btns">' + roles.map(role => '<button class="sec" data-add="' + role + '">Make a ' + role + ' code</button>').join('') + '</div>'
+      : '<p class="sub">All the codes are in use.</p>')
+    + '<div id="t-new" aria-live="polite"></div>';
+}
+
+function brandingHtml(account) {
+  const has = name => account.features.indexOf(name) !== -1;
+  if (!has('custom-qr') && !has('branding-setup')) return '';
+  return '<h3>Your branding</h3>'
+    + (has('branding-setup') ? '<label class="f" for="b-name">The name shown on worksheets</label><input type="text" id="b-name" maxlength="60" value="' + esc(account.branding.name) + '">' : '')
+    + '<label class="f" for="b-colour">Colour' + (has('custom-qr') ? ' for QR codes' : '') + (has('branding-setup') ? ' and worksheets' : '') + '. It must be dark enough to read on white.</label>'
+    + '<input type="color" id="b-colour" value="' + esc(account.branding.colour || '#14586b') + '">'
+    + '<div class="btns"><button class="sec" id="b-save">Save branding</button></div>';
+}
+
+/** `screen` = { stage, onBack, onPlans }. `note` is a message from the last action. */
+function renderAccountView(screen, account, note) {
+  const { stage } = screen;
+  const isOwner = account.role === 'owner';
+  stage.innerHTML = '<section class="panel account"><h2 tabindex="-1">My plan</h2>'
+    + (note ? '<div class="note ok" role="status">' + esc(note) + '</div>' : '')
+    + '<div class="err" id="acc-err" role="alert" hidden></div>'
+    + (account.kind === 'customer' ? '' : '<p>You use a code from your school.</p>')
+    + account.contracts.map(contractHtml).join('')
+    + (account.featureNames.length ? '<h3>Included</h3><ul>' + account.featureNames.map(name => '<li>' + esc(name) + '</li>').join('') + '</ul>' : '')
+    + (isOwner ? '<div class="btns"><button class="sec" id="acc-more">Buy more conversions</button>'
+      + (account.billingUrl ? '<a class="button-link" href="' + esc(account.billingUrl) + '" target="_blank" rel="noopener">Change my card or see invoices</a>' : '') + '</div>' : '')
+    + (isOwner ? teamHtml(account.team) + brandingHtml(account) : '')
+    + (account.canReplaceCode ? '<h3>Access code</h3><p class="sub">If someone else may know your code, replace it. The old code and everyone who used it stop at once. '
+      + 'The new code goes to the e-mail address of your first order.</p><div class="btns"><button class="danger" id="acc-code">Replace my access code</button></div><div id="acc-code-confirm"></div>' : '')
+    + '<div class="btns"><button class="ghost" id="acc-out">Log out</button><button class="ghost" id="acc-back">Back</button></div>' + helpLinksHtml() + '</section>';
+
+  const fail = error => {
+    if (!rememberedSession()) { toast(messageOf(error)); screen.onBack(); return; }
+    $('#acc-err').textContent = messageOf(error);
+    $('#acc-err').hidden = false;
+    $('#acc-err').scrollIntoView({ block: 'center' });
+  };
+  /** Runs an action and shows its result. Without an account left, only the message stays. */
+  const run = async (button, action) => {
+    button.disabled = true;
+    try {
+      const result = await action();
+      if (result.account) renderAccountView(screen, result.account, result.message);
+      else showAccountEnded(screen, result.message);
+      window.scrollTo(0, 0);
+      $('h2', stage).focus({ preventScroll: true });
+    } catch (error) {
+      button.disabled = false;
+      fail(error);
+    }
+  };
+  /** Nothing happens with one tap: the second button says what it confirms. */
+  const askFirst = (place, text, label, action) => {
+    place.innerHTML = '<p>' + esc(text) + '</p><div class="btns"><button class="wide">' + esc(label) + '</button></div>';
+    const button = $('button', place);
+    button.onclick = () => run(button, action);
+    button.focus();
+  };
+
+  $('#acc-back').onclick = screen.onBack;
+  $('#acc-out').onclick = async () => { await logout(); screen.onBack(); };
+  if ($('#acc-more')) $('#acc-more').onclick = screen.onPlans;
+  stage.querySelectorAll('[data-do]').forEach(button => {
+    const contract = account.contracts[+button.dataset.i];
+    const [text, label] = ACTION_STEPS[button.dataset.do](contract);
+    button.onclick = () => askFirst($('[data-confirm="' + button.dataset.i + '"]', stage), text, label,
+      () => accountRequest({ action: button.dataset.do, contract: contract.id }));
+  });
+  if ($('#acc-code')) {
+    $('#acc-code').onclick = () => askFirst($('#acc-code-confirm'), 'You will be logged out, and you will need the new code from your e-mail.', 'Confirm: replace my code',
+      () => accountRequest({ action: 'replace-code' }));
+  }
+  if ($('#b-save')) {
+    $('#b-save').onclick = () => run($('#b-save'), async () => {
+      const result = await accountRequest({ action: 'branding', name: $('#b-name') ? $('#b-name').value : '', colour: $('#b-colour').value });
+      rememberSession(rememberedSession(), result.account);
+      return result;
+    });
+  }
+  stage.querySelectorAll('[data-remove]').forEach(button => {
+    button.onclick = () => run(button, async () => Object.assign(await teamRequest('DELETE', { id: button.dataset.remove }), { message: 'The code was removed. It no longer works.' }));
+  });
+  stage.querySelectorAll('[data-add]').forEach(button => {
+    button.onclick = async () => {
+      button.disabled = true;
+      try {
+        const result = await teamRequest('POST', { role: button.dataset.add, label: $('#t-label').value });
+        renderAccountView(screen, result.account);
+        $('#t-new').innerHTML = '<div class="note ok"><p><b>Copy this code now.</b> It is shown only once.</p>'
+          + '<div class="linkbox"><input type="text" id="t-code" readonly aria-label="New code"><button id="t-copy">Copy</button></div></div>';
+        $('#t-code').value = result.code;
+        $('#t-copy').onclick = () => copyText(result.code, 'Copy the code');
+        $('#t-new').scrollIntoView({ block: 'center' });
+        $('#t-copy').focus({ preventScroll: true });
+      } catch (error) {
+        button.disabled = false;
+        fail(error);
+      }
+    };
+  });
+}
+
+/** After the last contract has ended, or the code was replaced: the message has to stay readable. */
+function showAccountEnded(screen, message) {
+  forgetSession();
+  screen.stage.innerHTML = '<section class="panel account"><h2 tabindex="-1">Done</h2><p role="status">' + esc(message) + '</p>'
+    + '<div class="btns"><button class="ghost" id="acc-back">Back</button></div>' + helpLinksHtml() + '</section>';
+  $('#acc-back').onclick = screen.onBack;
+}
+
+/** Opens "My plan". `screen` = { stage, onBack, onPlans }. */
+async function renderAccount(screen) {
+  screen.stage.innerHTML = '<section class="panel account"><h2>My plan</h2><p class="sub" role="status">Loading your plan&hellip;</p></section>';
+  try {
+    const { account } = await accountRequest();
+    rememberSession(rememberedSession(), account);
+    renderAccountView(screen, account);
+  } catch (error) {
+    toast(messageOf(error));
+    screen.onBack();
   }
 }
 
@@ -3172,7 +4007,8 @@ function startTeacher() {
       window.scrollTo(0, 0);
     }
   };
-  nav.go(1);
+  // Who is using it comes first; the upload step opens from the plans, with an access code.
+  showStartScreen($('#stage'), () => nav.go(1));
 }
 
 /*
@@ -3182,6 +4018,8 @@ function startTeacher() {
  *   #review                   the student's home: review deck and recently opened worksheets
  *   #s=... or #j=...          a worksheet carried inside the link
  *   #w=...                    a short link: the worksheet is fetched from the server
+ *   #sheet                    the last sheet a student converted, kept on this device
+ *   #contract, #lost-code     withdraw from or terminate a contract, or get a lost code, without logging in
  *   anything else             the teacher's tool: upload, review, share
  */
 
@@ -3193,6 +4031,7 @@ const LINK_PROBLEMS = {
   expired: ['This link has expired', 'Ask your teacher to send you a new link.'],
   busy: ['Please wait a moment', 'Too many worksheets are being opened right now. Try again in a minute.'],
   offline: ['You are offline', 'This worksheet has not been opened on this phone yet. Connect to the internet and open the link once. After that it works offline.'],
+  noSheet: ['There is no sheet here yet', 'Sheets are kept only on the device where you made them.'],
   unavailable: ['Could not open the worksheet', 'Check your connection and try again.']
 };
 
@@ -3258,6 +4097,13 @@ function showWorksheet(worksheet, hash) {
   if (hash) rememberRecent(worksheet.title, hash, Date.now());
 }
 
+/** The student pages listen on #app itself. Their handlers must not act on the next page. */
+function clearPageHandlers() {
+  const app = $('#app');
+  app.onclick = app.oninput = app.onchange = app.onkeydown = null;
+  app.removeAttribute('data-ai-assisted');
+}
+
 let navigation = 0;   // a newer navigation cancels an older one that is still loading
 
 async function route() {
@@ -3272,6 +4118,18 @@ async function route() {
     renderHome($('#app'));
     return;
   }
+  if (hash === '#contract' || hash === '#lost-code') {
+    clearPageHandlers();
+    if (hash === '#contract') renderContractPage($('#app'));
+    else renderLostCodePage($('#app'));
+    return;
+  }
+  if (hash === '#sheet') {
+    setOfflineMessage('student');
+    if (loadLastSheet()) showWorksheet(loadLastSheet(), '');
+    else showLinkProblem('noSheet', route);
+    return;
+  }
   if (/^#(?:[sj]=|w=)/.test(hash)) {
     setOfflineMessage('student');
     $('#app').innerHTML = '<div class="wrap"><p class="sub" role="status" style="padding-top:24px">Opening your worksheet&hellip;</p></div>';
@@ -3284,6 +4142,7 @@ async function route() {
     return;
   }
   setOfflineMessage('teacher');
+  clearPageHandlers();
   startTeacher();
 }
 

@@ -25,7 +25,10 @@ async function failure(fake) {
 }
 
 test('returns a normalised worksheet from the tool call', async () => {
-  const ws = await withFetch(toolReply(WORKSHEET), () => convertPdf('JVBER', SETTINGS));
+  const { worksheet: ws, personalData } = await withFetch(toolReply(WORKSHEET), () => convertPdf('JVBER', SETTINGS));
+  assert.equal(ws.aiAssisted, true, 'a machine-readable note that AI helped');
+  assert.equal(personalData, false);
+  assert.equal((await withFetch(toolReply({ ...WORKSHEET, personalData: true }), () => convertPdf('JVBER', SETTINGS))).personalData, true);
   assert.equal(ws.sections[0].items[0].answers[0], 'a');
 });
 

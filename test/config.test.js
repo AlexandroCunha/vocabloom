@@ -74,6 +74,11 @@ test('the live site refuses to convert without an access code', () => {
   assert.equal(readConfig({ VERCEL_ENV: 'preview' }).production, false);
 });
 
+test('forwarded client headers are trusted only when the platform is Vercel', () => {
+  assert.equal(readConfig({ VERCEL: '1' }).trustPlatformHeaders, true);
+  assert.equal(readConfig({}).trustPlatformHeaders, false);
+});
+
 test('the client secret is never empty, and prefers its own setting', () => {
   assert.equal(readConfig({ RATE_LIMIT_SECRET: 'mine', ANTHROPIC_API_KEY: 'key' }).clientSecret, 'mine');
   assert.equal(readConfig({ ANTHROPIC_API_KEY: 'key' }).clientSecret, 'key');

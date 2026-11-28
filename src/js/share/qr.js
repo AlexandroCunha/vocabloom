@@ -262,8 +262,11 @@ function qrMatrix(text) {
 
 const QR_QUIET_ZONE = 4;   // the standard asks for four light modules all around
 
+/** A school's own colour, when it is dark enough for cameras. Otherwise the normal dark one. */
+const qrInk = colour => safeColour(colour) || QR_DARK;
+
 /** A self-contained SVG: dark modules as one path, on a white square. */
-function qrSvg(matrix) {
+function qrSvg(matrix, colour) {
   const size = matrix.length;
   const total = size + QR_QUIET_ZONE * 2;
   let path = '';
@@ -277,18 +280,18 @@ function qrSvg(matrix) {
     }
   });
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + total + ' ' + total + '" shape-rendering="crispEdges" role="img" aria-label="QR code">'
-    + '<rect width="' + total + '" height="' + total + '" fill="#fff"/><path d="' + path + '" fill="' + QR_DARK + '"/></svg>';
+    + '<rect width="' + total + '" height="' + total + '" fill="#fff"/><path d="' + path + '" fill="' + qrInk(colour) + '"/></svg>';
 }
 
 /** Draws the code on a canvas (white background, quiet zone included) at roughly `pixels` wide. */
-function qrDrawCanvas(canvas, matrix, pixels) {
+function qrDrawCanvas(canvas, matrix, pixels, colour) {
   const total = matrix.length + QR_QUIET_ZONE * 2;
   const scale = Math.max(1, Math.ceil(pixels / total));
   canvas.width = canvas.height = total * scale;
   const context = canvas.getContext('2d');
   context.fillStyle = '#fff';
   context.fillRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = QR_DARK;
+  context.fillStyle = qrInk(colour);
   matrix.forEach((row, y) => row.forEach((on, x) => {
     if (on) context.fillRect((x + QR_QUIET_ZONE) * scale, (y + QR_QUIET_ZONE) * scale, scale, scale);
   }));

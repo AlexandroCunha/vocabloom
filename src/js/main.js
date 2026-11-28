@@ -5,6 +5,8 @@
  *   #review                   the student's home: review deck and recently opened worksheets
  *   #s=... or #j=...          a worksheet carried inside the link
  *   #w=...                    a short link: the worksheet is fetched from the server
+ *   #sheet                    the last sheet a student converted, kept on this device
+ *   #contract, #lost-code     withdraw from or terminate a contract, or get a lost code, without logging in
  *   anything else             the teacher's tool: upload, review, share
  */
 
@@ -16,6 +18,7 @@ const LINK_PROBLEMS = {
   expired: ['This link has expired', 'Ask your teacher to send you a new link.'],
   busy: ['Please wait a moment', 'Too many worksheets are being opened right now. Try again in a minute.'],
   offline: ['You are offline', 'This worksheet has not been opened on this phone yet. Connect to the internet and open the link once. After that it works offline.'],
+  noSheet: ['There is no sheet here yet', 'Sheets are kept only on the device where you made them.'],
   unavailable: ['Could not open the worksheet', 'Check your connection and try again.']
 };
 
@@ -81,6 +84,13 @@ function showWorksheet(worksheet, hash) {
   if (hash) rememberRecent(worksheet.title, hash, Date.now());
 }
 
+/** The student pages listen on #app itself. Their handlers must not act on the next page. */
+function clearPageHandlers() {
+  const app = $('#app');
+  app.onclick = app.oninput = app.onchange = app.onkeydown = null;
+  app.removeAttribute('data-ai-assisted');
+}
+
 let navigation = 0;   // a newer navigation cancels an older one that is still loading
 
 async function route() {
@@ -95,6 +105,18 @@ async function route() {
     renderHome($('#app'));
     return;
   }
+  if (hash === '#contract' || hash === '#lost-code') {
+    clearPageHandlers();
+    if (hash === '#contract') renderContractPage($('#app'));
+    else renderLostCodePage($('#app'));
+    return;
+  }
+  if (hash === '#sheet') {
+    setOfflineMessage('student');
+    if (loadLastSheet()) showWorksheet(loadLastSheet(), '');
+    else showLinkProblem('noSheet', route);
+    return;
+  }
   if (/^#(?:[sj]=|w=)/.test(hash)) {
     setOfflineMessage('student');
     $('#app').innerHTML = '<div class="wrap"><p class="sub" role="status" style="padding-top:24px">Opening your worksheet&hellip;</p></div>';
@@ -107,6 +129,7 @@ async function route() {
     return;
   }
   setOfflineMessage('teacher');
+  clearPageHandlers();
   startTeacher();
 }
 
