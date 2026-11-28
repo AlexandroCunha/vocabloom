@@ -2,7 +2,7 @@
 
 > **Draft.** Complete the [brackets] and keep this up to date. How long each item is kept is in [`privacy.html`](../../public/privacy.html), and the security measures are in [`SECURITY.md`](../../SECURITY.md).
 
-**Controller:** Alexandro Silva, trading as Vocabloom, [full address], alexandrocunha4@gmail.com.
+**Controller:** Alexandro Silva, trading as Vocabloom, 24 Saint Patrick’s Road, Dublin 9, D09 TW82, Ireland, alexandrocunha4@gmail.com.
 
 ## As controller
 

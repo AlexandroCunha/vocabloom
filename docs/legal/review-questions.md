@@ -32,7 +32,7 @@ Give the reviewer this list with [`legal-basis.md`](legal-basis.md) and the four
 
 ## Accountant
 
-20. Do I need to register for VAT, and from when? Do I need the One-Stop Shop for other EU countries?
+20. Do I need to register for VAT **already**, because I buy services from abroad (Anthropic, Vercel, Upstash, Resend, Stripe)? If not, from when? Which type of registration do I need? When do I need the One-Stop Shop, and how does the €10,000 limit work?
 21. Which Stripe tax code fits sales to consumers, and which fits schools? All products now use `txcd_10103000` (SaaS, personal use). **This is about who buys, not about whether I have a company.**
 22. Can prices say "including any VAT" before I am registered? Which details do invoices need? How does reverse charge work for schools with a VAT number?
 23. How long must I keep records?

@@ -14,7 +14,9 @@
 ## 2. Tax
 
 7. **Income tax, USC and PRSI** as a self-employed person. Pay preliminary tax during the year and file an annual return. Your accountant can set this up.
-8. **VAT.** Register once your turnover passes the threshold for services. For 2025 Revenue lists &euro;42,500 for services; confirm the figure for 2026. You may register voluntarily before that.
+8. **VAT.** There are two separate rules, so ask an accountant **before the first sale**:
+   - *Your sales:* on 28 November 2026, Revenue listed [&euro;42,500 a year](https://www.revenue.ie/en/vat/vat-registration/who-should-register-for-vat/persons-required-register-goods-services-abroad.aspx) for businesses that supply only services. You can [choose to register](https://www.revenue.ie/en/vat/vat-registration/electing-to-register/index.aspx) below it.
+   - *Services you buy from abroad:* Revenue says you [must register](https://www.revenue.ie/en/vat/vat-registration/goods-services-abroad/index.aspx) if you receive taxable services from abroad, **whatever their value**. Ask if this includes your invoices from Anthropic, Vercel, Upstash, Resend and Stripe. Check which company and country is on each invoice.
 9. **Prices and VAT.** The plans are priced with VAT included (see the pricing notes). If you are **not** VAT-registered, you do not charge VAT, so the price you set is the full price and the margin is higher. If you **are** registered, the VAT must be shown and paid. Decide which applies before you publish the prices.
 10. **EU digital sales (OSS).** Once your sales of digital services to consumers in other EU countries pass the EU threshold (reported as &euro;10,000 a year; confirm), you must charge the VAT of the customer&rsquo;s country. Irish businesses do this through the **Union One-Stop Shop** (OSS), registered in Revenue Online Service (ROS). Once you opt into OSS, you use it for all such sales.
 
