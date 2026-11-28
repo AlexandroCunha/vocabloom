@@ -18,15 +18,7 @@ const TYPES = {
   '.txt': 'text/plain; charset=utf-8'
 };
 
-function loadEnvFile() {
-  try {
-    fs.readFileSync(path.join(__dirname, '.env'), 'utf8').split(/\r?\n/).forEach(line => {
-      const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
-      if (m && !(m[1] in process.env)) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
-    });
-  } catch (e) { /* no .env file: use the real environment */ }
-}
-loadEnvFile();
+require('./scripts/load-env').loadEnvFile();
 
 // Same routes as the files in api/ on Vercel.
 const API_ROUTES = {

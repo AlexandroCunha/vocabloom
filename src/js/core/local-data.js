@@ -5,6 +5,7 @@
  */
 
 const RECENT_KEY = 'vocabloom-recent1';
+const SHEET_KEY = 'vocabloom-sheet1';   // the last sheet a student converted
 const RECENT_MAX = 8;
 const RECENT_MAX_LINK_CHARS = 20000;
 const LOCAL_KEY_PREFIX = 'vocabloom';   // student answers (vocabloom3:...), the deck and the recent list
@@ -57,4 +58,18 @@ function openedText(at, now) {
   if (days === 0) return 'Opened today';
   if (days === 1) return 'Opened yesterday';
   return 'Opened ' + days + ' days ago';
+}
+
+/** Student mode has no links, so the last sheet is kept here to be opened again. */
+function saveLastSheet(worksheet, storage) {
+  try { (storage || localStorage).setItem(SHEET_KEY, JSON.stringify(worksheet)); } catch (error) { /* storage is off or full */ }
+}
+
+function loadLastSheet(storage) {
+  try {
+    const sheet = JSON.parse((storage || localStorage).getItem(SHEET_KEY));
+    return sheet && Array.isArray(sheet.sections) ? sheet : null;
+  } catch (error) {
+    return null;
+  }
 }

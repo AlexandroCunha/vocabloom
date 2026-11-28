@@ -40,6 +40,9 @@ function renderPlayer(root, rawWorksheet, options) {
   const speak = speaker.supported ? (text, button) => speaker.speak(text, button) : null;
   speaker.stop();
 
+  // For software that looks for it: the text on this page was written with the help of AI.
+  if (worksheet.aiAssisted) root.setAttribute('data-ai-assisted', 'true');
+  else root.removeAttribute('data-ai-assisted');
   root.innerHTML = playerHtml(worksheet, index, { listen: speaker.supported, home: Boolean(options.home) });
 
   /* ---------- reading the state of one question ---------- */

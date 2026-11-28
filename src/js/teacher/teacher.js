@@ -18,6 +18,6 @@ function startTeacher() {
       window.scrollTo(0, 0);
     }
   };
-  // Who is using it comes first; the upload step opens from the plans, with a school access code.
+  // Who is using it comes first; the upload step opens from the plans, with an access code.
   showStartScreen($('#stage'), () => nav.go(1));
 }

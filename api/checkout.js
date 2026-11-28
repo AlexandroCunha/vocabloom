@@ -1,6 +1,6 @@
 'use strict';
 /**
- * GET  /api/checkout -> { plans: [...], trials: [...], countries, consents }: what can be bought right now, and
+ * GET  /api/checkout -> { plans, trials, countries, consents, studentMode }: what can be bought right now, and
  *                       what must be confirmed first
  * POST /api/checkout  { plan, country, consents: [...], trial?, email? } -> { url }: Stripe's payment page
  *
@@ -37,6 +37,7 @@ function shopView(config, store) {
     plans,
     trials: plans.filter(plan => PLANS[plan].trial),
     countries: EU_COUNTRIES,
+    studentMode: config.studentMode,
     consents: Object.fromEntries(plans.map(plan => [plan, CONSENTS_BY_BUYER[PLANS[plan].buyer].map(name => ({ name, text: CONSENTS[name] }))]))
   };
 }

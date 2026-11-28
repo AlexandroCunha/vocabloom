@@ -1,29 +1,7 @@
-/* Teacher step 1: choose a PDF, type the school access code, convert. */
+/* Teacher step 1: choose a PDF, type the access code (once), convert. */
 
 const MAX_PDF_BYTES = 3.1 * 1024 * 1024;
 const LOADING_MESSAGES = ['Reading your PDF...', 'Finding the exercises...', 'Working out the answers...', 'Almost there...'];
-const SESSION_KEY = 'vb-session';
-
-/* The login token is kept for this browser tab only (session storage), never in local storage. The code itself is not kept. */
-function rememberedSession() {
-  try { return sessionStorage.getItem(SESSION_KEY) || ''; } catch (error) { return ''; }
-}
-function rememberSession(token) {
-  try { sessionStorage.setItem(SESSION_KEY, token); } catch (error) { /* private mode: nothing to remember */ }
-}
-function forgetSession() {
-  try { sessionStorage.removeItem(SESSION_KEY); } catch (error) { /* nothing to forget */ }
-}
-
-/* Trades the school access code for a session token. The code is sent once, here, and never kept. */
-async function login(code) {
-  const response = await fetch('/api/session', { method: 'POST', headers: { 'x-access-code': code } });
-  let body = {};
-  try { body = await response.json(); } catch (error) { /* not JSON: generic error below */ }
-  if (!response.ok) throw new Error(body.error || ('Server error (' + response.status + ')'));
-  rememberSession(body.token);
-  return body.token;
-}
 
 /* Wording that fits the device: "Tap" on a phone, "Click" and "drop it here" where there is a mouse (see .touch-only and .mouse-only). */
 const TAP_OR_CLICK = '<span class="touch-only">tap</span><span class="mouse-only">click</span>';
@@ -35,12 +13,13 @@ function uploadStepHtml() {
     + '<p class="sub">Privacy: the PDF is sent to an AI service to be converted. Please do not upload files that contain students&rsquo; personal data. <a href="privacy.html" target="_blank" rel="noopener">Privacy notice</a></p>'
     + '<p class="sub">Student? <a href="#review">Open my review deck</a>.</p></div>'
     + '<div class="up-form"><label class="drop" id="drop"><input type="file" id="file" accept="application/pdf,.pdf"><span id="dropt">' + DROP_BOX_TEXT + '</span></label>'
-    + '<label class="f" for="code">School access code</label><input type="password" id="code" autocomplete="current-password" placeholder="Ask your school admin">'
+    + '<p class="sub">One conversion covers up to 2 pages. Document properties, such as the author, are removed before the AI reads the file.</p>'
+    + (rememberedSession() ? '' : '<label class="f" for="code">Access code</label><input type="password" id="code" autocomplete="current-password" placeholder="From your e-mail or your school">')
     + '<div class="err" id="err" role="alert" hidden></div>'
     + '<div class="btns"><button id="go" disabled>Convert to interactive page</button></div>'
     + '<div class="btns"><button class="ghost" id="demo">Try the demo worksheet</button></div>'
-    + (rememberedSession() ? '<div class="btns"><button class="ghost" id="my-plan">My plan</button></div>' : '')
-    + '</div></section>';
+    + (rememberedSession() ? '<div class="btns"><button class="ghost" id="my-plan">My plan</button><button class="ghost" id="log-out">Log out</button></div>' : '')
+    + helpLinksHtml() + '</div></section>';
 }
 
 function showUploadError(message) {
@@ -80,36 +59,59 @@ function showLoadingOverlay() {
   return () => { clearInterval(timer); overlay.remove(); };
 }
 
-/**
- * Returns { worksheet, cached }. `cached` is true when the server already had a result for this exact PDF.
- * `fresh` asks for a new conversion instead (it uses AI credit again and replaces the saved result).
- */
-async function requestConversion(file, token, fresh) {
-  const pdf = await fileToBase64(file);
-  const response = await fetch('/api/convert', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'authorization': 'Bearer ' + token },
-    body: JSON.stringify(fresh ? { pdf, fresh: true } : { pdf })
+/** Asks before something is used up. Resolves to true or false. Closing the box means "no". */
+function askToConfirm(title, text, yes) {
+  return new Promise(resolve => {
+    const overlay = document.createElement('div');
+    overlay.className = 'ov';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', title);
+    overlay.innerHTML = '<div class="box"><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p><div class="nav"><button class="sec" data-no>Cancel</button><button data-yes>' + esc(yes) + '</button></div></div>';
+    const close = showOverlay(overlay);
+    const answer = value => { close(); resolve(value); };
+    $('[data-yes]', overlay).onclick = () => answer(true);
+    $('[data-no]', overlay).onclick = () => answer(false);
+    overlay.addEventListener('click', event => { if (event.target === overlay) resolve(false); });
+    overlay.addEventListener('keydown', event => { if (event.key === 'Escape') resolve(false); });
+    $('[data-no]', overlay).focus();
   });
-  if (response.status === 401) {
-    forgetSession();
-    throw new Error('Your session has ended. Please enter the school access code again.');
+}
+
+/** The user chose not to go on. It is not an error, so nothing is shown. */
+class Stopped extends Error {}
+
+/**
+ * Returns { worksheet, cached, personalData }. `cached` is true when the server already had a result for this
+ * exact PDF. `options.fresh` asks for a new conversion instead (it uses a conversion again). A PDF that uses
+ * more than one conversion is only converted after the user agrees.
+ */
+async function requestConversion(file, options) {
+  const pdf = await fileToBase64(file);
+  const send = async extra => readReply(await fetch('/api/convert', {
+    method: 'POST', headers: apiHeaders(), body: JSON.stringify(Object.assign({ pdf }, options, extra))
+  }));
+  let body;
+  try {
+    body = await send({});
+  } catch (error) {
+    const reply = error.reply || {};
+    if (reply.status !== 409 || !reply.conversions) throw error;
+    if (!(await askToConfirm('This is a longer PDF', reply.error, 'Continue'))) throw new Stopped();
+    body = await send({ conversions: reply.conversions });
   }
-  let body = {};
-  try { body = await response.json(); } catch (error) { /* not JSON: fall through to the generic error */ }
-  if (!response.ok) throw new Error(body.error || ('Server error (' + response.status + ')'));
-  return { worksheet: normaliseWorksheet(body.worksheet), cached: Boolean(body.cached) };
+  return { worksheet: normaliseWorksheet(body.worksheet), cached: Boolean(body.cached), personalData: Boolean(body.personalData) };
 }
 
 /** "Convert again" in the review step. Errors are shown as a short message, since the upload screen is gone. */
 async function convertAgain(session, nav) {
   const hideOverlay = showLoadingOverlay();
   try {
-    const result = await requestConversion(session.file, rememberedSession(), true);
-    Object.assign(session, { worksheet: result.worksheet, cached: result.cached, shortLink: null });
+    const result = await requestConversion(session.file, { fresh: true });
+    Object.assign(session, result, { shortLink: null });
     nav.go(2);
   } catch (error) {
-    toast(error.message || 'Something went wrong. Please try again.');
+    if (!(error instanceof Stopped)) toast(messageOf(error));
   } finally {
     hideOverlay();
   }
@@ -136,12 +138,19 @@ function renderUploadStep(session, nav) {
     }
     const hideOverlay = showLoadingOverlay();
     try {
-      if (!rememberedSession()) await login($('#code').value);
-      const result = await requestConversion(session.file, rememberedSession());
-      Object.assign(session, { worksheet: result.worksheet, cached: result.cached, shortLink: null });
+      if (!rememberedSession()) {
+        const access = await login($('#code') ? $('#code').value : '');
+        if (access.role === 'student') {
+          await logout();
+          throw new Error('This is a student code. Go back to the start and choose "I am a student".');
+        }
+      }
+      Object.assign(session, await requestConversion(session.file, {}), { shortLink: null });
       nav.go(2);
     } catch (error) {
-      showUploadError(error.message || 'Something went wrong. Please try again.');
+      // After a login that has ended, the field for the code has to come back. The chosen file stays.
+      if (!rememberedSession() && !$('#code')) renderUploadStep(session, nav);
+      if (!(error instanceof Stopped)) showUploadError(messageOf(error));
     } finally {
       hideOverlay();
     }
@@ -151,7 +160,7 @@ function renderUploadStep(session, nav) {
     try {
       const response = await fetch('demo.json');
       if (!response.ok) throw new Error('demo missing');
-      Object.assign(session, { worksheet: normaliseWorksheet(await response.json()), file: null, cached: false, shortLink: null });
+      Object.assign(session, { worksheet: normaliseWorksheet(await response.json()), file: null, cached: false, personalData: false, shortLink: null });
       nav.go(2);
     } catch (error) {
       showUploadError('The demo needs the website to be running (it cannot load from a plain file).');
@@ -159,6 +168,7 @@ function renderUploadStep(session, nav) {
   }
 
   $('#file').onchange = event => chooseFile(event.target.files[0]);
+  if (session.file) chooseFile(session.file);   // back on this screen, for example after a login ended
   // The whole panel accepts a dropped file, and the box lights up while one is over it.
   const dropZone = $('#drop');
   const panel = $('.up');
@@ -179,6 +189,9 @@ function renderUploadStep(session, nav) {
   $('#demo').onclick = loadDemo;
   // Only someone who has logged in has a plan to look at.
   if (rememberedSession() && $('#my-plan')) {
-    $('#my-plan').onclick = () => renderAccount($('#stage'), () => renderUploadStep(session, nav));
+    const again = () => renderUploadStep(session, nav);
+    const openPlan = () => renderAccount({ stage: $('#stage'), onBack: again, onPlans: () => showPlans($('#stage'), 'teacher', again, openPlan) });
+    $('#my-plan').onclick = openPlan;
+    $('#log-out').onclick = async () => { await logout(); again(); };
   }
 }

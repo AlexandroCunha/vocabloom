@@ -14,6 +14,7 @@ function recentListHtml(list, now) {
 function homeHtml(now) {
   return '<div class="hero"><div class="brand-mini">' + LOGO + '<span>Vocabloom</span></div><h1>Welcome back</h1></div>'
     + '<div class="pl home-top"><div id="deck"></div>'
+    + (loadLastSheet() ? '<a class="recent" href="#sheet"><span>My last sheet</span><small>student mode</small></a>' : '')
     + '<h3>Your worksheets</h3>' + recentListHtml(loadRecent(), now)
     + '<div class="actions"><button class="ghost" data-act="forget">' + FORGET_LABEL + '</button></div>'
     + '<p class="sub" style="text-align:center">Your answers, your review deck and this list are saved only on this device.</p>'

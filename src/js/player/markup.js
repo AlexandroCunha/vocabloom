@@ -91,13 +91,23 @@ function sectionHtml(section, sectionIndex, index, view) {
     + wordBank + cards + '</div>';
 }
 
+/** The top of a worksheet: the school's own name and colour, when it has them. */
+function heroHtml(worksheet, links) {
+  const brand = worksheet.brand || {};
+  const name = brand.name ? '<span>' + esc(brand.name) + '</span>' : (brand.plain ? '' : LOGO + '<span>Vocabloom</span>');
+  return '<div class="hero"' + (brand.colour ? ' style="background:' + esc(brand.colour) + '"' : '') + '>'
+    + (name ? '<div class="brand-mini">' + name + '</div>' : '') + '<h1>' + esc(worksheet.title) + '</h1>' + links + '</div>';
+}
+
 /** `view` = { listen, home }: read-aloud is available / the student's home page can be linked to. */
 function playerHtml(worksheet, index, view) {
   const hasScore = index.scoredIds.length > 0;
-  const privacyLink = location.protocol === 'file:' ? '' : ' &middot; <a href="privacy.html">Privacy</a>';
-  const homeLink = view.home ? ' &middot; <a href="#review">My review deck</a>' : '';
+  const privacyLink = location.protocol === 'file:' ? '' : '<a href="privacy.html">Privacy</a>';
+  const homeLink = view.home ? '<a href="#review">My review deck</a>' : '';
   const deckLink = view.home ? '<a class="hero-link" href="#review">My review deck</a>' : '';
-  return '<div class="hero"><div class="brand-mini">' + LOGO + '<span>Vocabloom</span></div><h1>' + esc(worksheet.title) + '</h1>' + deckLink + '</div>'
+  const plain = worksheet.brand && worksheet.brand.plain;
+  const footLinks = [plain ? '' : 'Made with Vocabloom', privacyLink, homeLink].filter(Boolean).join(' &middot; ');
+  return heroHtml(worksheet, deckLink)
     + '<div class="namebar"><input id="sname" type="text" placeholder="Your name" autocomplete="name" aria-label="Your name"><span class="date">' + new Date().toLocaleDateString('en-GB') + '</span></div>'
     + (hasScore ? '<div class="bar"><div class="t"><span>Score</span><span id="score"></span></div><div class="prog"><i id="pb"></i></div></div>' : '<div style="height:6px"></div>')
     + worksheet.sections.map((section, sectionIndex) => sectionHtml(section, sectionIndex, index, view)).join('')
@@ -105,5 +115,5 @@ function playerHtml(worksheet, index, view) {
     + '<div class="final" id="final" aria-live="polite"><div class="big" id="fscore"></div><div id="fdetail" style="margin:4px 0;font-size:14px"></div><div id="fmsg"></div><div class="next" id="fnext"></div></div>'
     + '<div id="mist"></div><div id="prac"></div><div id="deck"></div>'
     + '<div class="actions"><button class="sec" data-act="reset">Start over</button>' + (hasScore ? '<button data-act="all">Check all</button>' : '') + '</div>'
-    + '<p class="foot">Made with Vocabloom' + privacyLink + homeLink + '<br>Hints and explanations may be written with the help of AI.</p></div>';
+    + '<p class="foot">' + footLinks + '<br>Hints and explanations may be written with the help of AI.</p></div>';
 }

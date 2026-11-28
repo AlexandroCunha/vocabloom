@@ -6,13 +6,19 @@
 
 const LONG_LINK_CHARS = 6000;
 
+/** The buttons of the plans that include printing and the offline pack. */
+function packsHtml() {
+  return (mayUse('print-pack') ? '<button class="sec" id="pr1">Print the worksheet</button><button class="sec" id="pr2">Print the answer key</button>' : '')
+    + (mayUse('offline-pack') ? '<button class="sec" id="zip">Download the offline pack</button>' : '');
+}
+
 /** `canShare`: the device has its own share sheet (iPhone, Android, Windows), which is the easiest way to send a link. */
 function shareHtml(canShare) {
   return '<section class="panel share"><div class="share-main"><h2>Share with your students</h2><p class="lead">Send them the link. It opens on any phone, no login needed.</p>'
     + '<div class="linkbox"><input type="text" id="lnk" readonly value="Preparing link..." aria-label="Link to share"><button id="cl">Copy</button></div>'
     + '<div class="note warn" id="long" hidden></div>'
     + '<div class="btns">' + (canShare ? '<button class="wide" id="sh">Share&hellip;</button>' : '')
-    + '<button class="sec" id="dl">Download as a file</button><button class="ghost" id="op">Open student view</button></div>'
+    + '<button class="sec" id="dl">Download as a file</button><button class="ghost" id="op">Open student view</button>' + packsHtml() + '</div>'
     + '<div id="short"></div>'
     + '<p class="lead" style="margin:0">Paste the link into Google Classroom, WhatsApp or anywhere else. Answers stay on each student\'s phone, so there is nothing for you to collect.</p></div>'
     + '<aside class="share-preview" aria-label="What students see"><p class="sub">What students see</p><div class="phone"><div id="pv"></div></div></aside>'
@@ -50,26 +56,14 @@ async function shortLinksAvailable() {
 }
 
 /** Asks the server to keep the worksheet and returns { id, days }. */
-async function requestShortLink(worksheet, token) {
-  const response = await fetch('/api/share', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'authorization': 'Bearer ' + token },
-    body: '{"worksheet":' + slimJSON(worksheet) + '}'
-  });
-  if (response.status === 401) {
-    forgetSession();
-    throw new Error('Your session has ended. Please enter the school access code again.');
-  }
-  let body = {};
-  try { body = await response.json(); } catch (error) { /* not JSON: fall through to the generic error */ }
-  if (!response.ok) throw new Error(body.error || ('Server error (' + response.status + ')'));
-  return body;
+async function requestShortLink(worksheet) {
+  return readReply(await fetch('/api/share', { method: 'POST', headers: apiHeaders(), body: '{"worksheet":' + slimJSON(worksheet) + '}' }));
 }
 
 function shortLinkHtml(needsCode) {
   return '<div class="shortbox"><h3>Short link and QR code</h3>'
     + '<p class="sub">Handy for the classroom screen or a printed sheet. To keep the link short, Vocabloom stores a copy of this worksheet on its server for a limited time. Student answers are never sent there.</p>'
-    + (needsCode ? '<label class="f" for="scode">School access code</label><input type="password" id="scode" autocomplete="current-password" placeholder="Ask your school admin">' : '')
+    + (needsCode ? '<label class="f" for="scode">Access code</label><input type="password" id="scode" autocomplete="current-password" placeholder="From your e-mail or your school">' : '')
     + '<div class="err" id="serr" role="alert" hidden></div>'
     + '<div class="btns"><button id="mk">Create short link and QR code</button></div>'
     + '<div id="made" hidden>'
@@ -85,7 +79,7 @@ function showQrLarge(matrix, link) {
   overlay.className = 'ov';
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-label', 'QR code');
-  overlay.innerHTML = '<div class="box qrbig"><div class="qr">' + qrSvg(matrix) + '</div><p class="qrlink">' + esc(link) + '</p><div class="nav"><button class="sec" id="qclose">Close</button></div></div>';
+  overlay.innerHTML = '<div class="box qrbig"><div class="qr">' + qrSvg(matrix, currentAccess().qrColour) + '</div><p class="qrlink">' + esc(link) + '</p><div class="nav"><button class="sec" id="qclose">Close</button></div></div>';
   const close = showOverlay(overlay);
   $('#qclose', overlay).onclick = close;
   $('#qclose', overlay).focus();
@@ -93,7 +87,7 @@ function showQrLarge(matrix, link) {
 
 function downloadQrPng(matrix, name) {
   const canvas = document.createElement('canvas');
-  qrDrawCanvas(canvas, matrix, 1024);
+  qrDrawCanvas(canvas, matrix, 1024, currentAccess().qrColour);
   canvas.toBlob(blob => {
     if (blob) { downloadBlob(name, blob); toast('Downloaded'); } else toast('Could not make the image');
   }, 'image/png');
@@ -109,7 +103,7 @@ function setUpShortLink(session, box) {
   function showResult(result) {
     const link = shortLinkUrl(result.id);
     const matrix = qrMatrix(link);
-    $('#qr').innerHTML = qrSvg(matrix);
+    $('#qr').innerHTML = qrSvg(matrix, currentAccess().qrColour);
     $('#slnk').value = link;
     $('#sinfo').textContent = 'Students who open this link load the worksheet from Vocabloom, and their answers still stay on their own phones. The link stops working after ' + result.days + ' days.';
     $('#made').hidden = false;
@@ -125,12 +119,12 @@ function setUpShortLink(session, box) {
     button.disabled = true;
     try {
       if (!rememberedSession()) await login(typed);
-      const result = await requestShortLink(worksheet, rememberedSession());
+      const result = await requestShortLink(worksheet);
       session.shortLink = { key: worksheetKey, id: result.id, days: result.days };
       showResult(session.shortLink);
       button.textContent = 'Create a new short link';
     } catch (error) {
-      $('#serr').textContent = error.message || 'Something went wrong. Please try again.';
+      $('#serr').textContent = messageOf(error);
       $('#serr').hidden = false;
     } finally {
       button.disabled = false;
@@ -156,6 +150,16 @@ async function renderShareStep(session, nav) {
   $('#b1').onclick = () => { session.worksheet = null; session.file = null; session.shortLink = null; nav.go(1); };
   $('#b2').onclick = () => nav.go(2);
   $('#dl').onclick = () => { downloadTextFile(slug(worksheet.title) + '.html', buildStandalonePage(worksheet)); toast('Downloaded'); };
+  if ($('#pr1')) {
+    $('#pr1').onclick = () => printWorksheet(worksheet, false);
+    $('#pr2').onclick = () => printWorksheet(worksheet, true);
+  }
+  if ($('#zip')) {
+    $('#zip').onclick = () => {
+      downloadBlob(slug(worksheet.title) + '.zip', new Blob(makeZip(offlinePackFiles(worksheet)), { type: 'application/zip' }));
+      toast('Downloaded');
+    };
+  }
 
   let link = '';
   try {
@@ -168,7 +172,7 @@ async function renderShareStep(session, nav) {
   $('#op').onclick = () => { if (link) window.open(link, '_blank', 'noopener'); };
   if (canShare) $('#sh').onclick = () => { if (link) shareWithDevice(worksheet.title, bestLink(session, link)); };
 
-  const canShorten = await shortLinksAvailable();
+  const canShorten = currentAccess().canShare && await shortLinksAvailable();
   if (thisRender !== session.shareRender || !$('#short')) return;   // the teacher already moved on
   if (canShorten) setUpShortLink(session, $('#short'));
   if (link.length >= LONG_LINK_CHARS) {

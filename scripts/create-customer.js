@@ -29,7 +29,7 @@ function parseCustomerArgs(argv) {
     if (flag === '--credits') options.credits = Number(value);
     if (flag === '--valid-until') options.validUntil = value;
   }
-  if (!options.plan) throw new Error('--plan is required (credits, school or academy)');
+  if (!options.plan) throw new Error('--plan is required');
   return options;
 }
 
@@ -39,13 +39,15 @@ async function main(argv) {
   if (!shared) {
     throw new Error('Set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN first: customers must be stored in the shared database.');
   }
-  const { code, record } = await createCustomer(shared, { ...options, now: Date.now() });
-  console.log('Customer created: plan ' + record.plan + (record.validUntil ? ', valid until ' + record.validUntil : ''));
+  const { code, key } = await createCustomer(shared, { ...options, now: Date.now() });
+  console.log('Customer created: plan ' + options.plan + (options.validUntil ? ', valid until ' + options.validUntil : ''));
+  console.log('Key, for scripts/admin.js: ' + key);
   console.log('Access code (shown once: send it to the customer, it is not stored in readable form):');
   console.log(code);
 }
 
 if (require.main === module) {
+  require('./load-env').loadEnvFile();
   main(process.argv.slice(2)).catch(error => {
     console.error(error.message);
     process.exitCode = 1;
