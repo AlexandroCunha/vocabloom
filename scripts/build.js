@@ -31,7 +31,9 @@ const APP_FILES = [
   '/icons/icon-maskable-512.png',
   '/icons/apple-touch-icon.png',
   '/privacy.html',
-  '/terms.html'
+  '/terms.html',
+  '/school-agreement.html',
+  '/student-privacy.html'
 ];
 
 /** Order matters: scripts share one scope, and later files use what earlier files define. */

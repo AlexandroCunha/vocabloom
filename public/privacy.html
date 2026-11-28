@@ -17,100 +17,120 @@
 <body>
 <main>
 <h1>Privacy notice</h1>
-<p>Vocabloom turns a teacher&rsquo;s PDF worksheet into an interactive page that students answer on a phone.</p>
-<p><em>Last updated: 28 November 2026.</em> This notice is written for people in Ireland and the rest of the European Union. Vocabloom is not offered to customers in the United Kingdom at present.</p>
+<p>Vocabloom turns a PDF worksheet into an interactive page that students answer on a phone.</p>
+<p><em>Last updated: 28 November 2026.</em> Vocabloom is sold in the European Union only. Students can read a <a href="student-privacy.html">shorter page</a>.</p>
 
-<p class="todo"><strong>Draft for review.</strong> Every text in [square brackets] must be completed, and the final text must be reviewed by a qualified data protection adviser before it is published or used with students. This draft does not replace legal advice.</p>
+<p class="todo"><strong>Draft for review.</strong> Every text in [square brackets] must be completed, and this page must be reviewed by a qualified adviser. Nothing can be sold while this note or a gap is here.</p>
 
 <h2>Who is responsible</h2>
-<p><strong>Controller:</strong> [the school using Vocabloom, or the operator of Vocabloom where it decides how the data is used]. <strong>Operator:</strong> Alexandro Silva, a sole trader resident in Ireland, trading as Vocabloom, 24 Saint Patrick&rsquo;s Road, [town or city and Eircode]. Contact: alexandrocunha4@gmail.com.</p>
-<p>When a school uses Vocabloom with its students, the school normally decides why and how the data is used and is the controller. Vocabloom then acts as its processor under a written agreement (Article 28 GDPR and Article 28 UK GDPR). A copy of that agreement is available on request from the school. [Confirm which role applies to each service.]</p>
-<p><strong>Where the operator is established:</strong> Ireland. The Data Protection Commission is the lead supervisory authority for cross-border processing in the EU (see <em>Your rights</em>).</p>
+<p><strong>Operator:</strong> Alexandro Silva, a sole trader resident in Ireland, trading as Vocabloom, 24 Saint Patrick&rsquo;s Road, [town or city and Eircode]. Contact: alexandrocunha4@gmail.com.</p>
+<ul>
+  <li><strong>The operator is the controller</strong> for orders, accounts, security and limits, and when a person uses Vocabloom for themselves.</li>
+  <li><strong>The school is the controller</strong>, and Vocabloom is its processor, for the worksheets that its staff convert and share for their teaching. This follows the <a href="school-agreement.html">data processing agreement</a> (Article 28 GDPR).</li>
+  <li><strong>Student plans:</strong> the operator is the controller when a parent or guardian buys the plan. When a school buys it, the school is the controller.</li>
+</ul>
 
 <h2>What happens to your data</h2>
 <h3>On our server</h3>
 <ul>
-  <li><strong>PDF files (teachers).</strong> When a teacher converts a PDF, the file is sent through our server to an AI service (Anthropic) that reads it and returns the exercises. Vocabloom does not keep the PDF. Anthropic normally deletes what it receives within 30 days, unless the law or its usage policy requires it to keep it longer.</li>
-  <li><strong>Converted worksheets.</strong> The exercises that come back from the AI (text only, never the PDF) are kept for 7 days under a fingerprint of the PDF, so converting the same file again does not use the AI again. They are kept in the shared storage if the school has switched it on, and otherwise only in the memory of a running server, where they disappear when that server stops. This can be switched off.</li>
-  <li><strong>Short links and QR codes (optional storage, teachers choose).</strong> Only if a teacher presses <em>Create short link and QR code</em>, a copy of that worksheet is kept for 90 days so the link can be short. When a student opens a short link, the phone asks our server for that worksheet, so the server and the hosting provider see that request (link, IP address and time). Normal links do not do this.</li>
-  <li><strong>Usage counters.</strong> To stop abuse and control costs, the server counts requests, wrong access codes and conversions per day (in the shared storage if there is one, otherwise in the server&rsquo;s memory). Counters are labelled with a keyed hash of the visitor&rsquo;s IP address, never the address itself, and for conversions with the name the school gave to that teacher&rsquo;s code. They expire after at most two days.</li>
-  <li><strong>Login (teachers and schools).</strong> You type your school&rsquo;s code once to log in. The code itself is not saved in your browser. Your browser tab keeps a login token (session storage) and sends it with each request. The server keeps only a keyed hash of the token and deletes it when you log out or after 14 days.</li>
-  <li><strong>Plans and subscriptions.</strong> You pay on a page run by Stripe. Your card details never reach our server. Stripe tells our server that you paid and gives it your e-mail address, which we use to send your access code and do not store. If you withdraw, we read the address from Stripe again to confirm it. For each paid customer, the server keeps the plan, its dates, any credits, the number of conversions used, and Stripe&rsquo;s order and subscription numbers, under a hash of the access code. These numbers link the record to your details in Stripe.</li>
-  <li><strong>Hosting logs.</strong> Our hosting provider (Vercel) may record technical data such as IP address and time of each request, for security and to keep the service running.</li>
+  <li><strong>PDF files.</strong> Our server first makes a clean copy in memory. It leaves out the document properties (such as the author, the program and the dates), hidden metadata, attachments, scripts, the names of comment authors, old versions, and the details inside photos such as the place. Only the clean copy goes to the AI service (Anthropic), which returns the exercises. A PDF that cannot be cleaned is refused. The visible text and pictures are not changed. Vocabloom does not keep the PDF or the copy. Anthropic normally deletes what it receives within 30 days, unless the law or its usage policy requires it to keep it longer. [Confirm for this account.]</li>
+  <li><strong>Converted worksheets.</strong> The exercises that come back (never the PDF) are kept for 7 days under a fingerprint of the clean copy, so the same file does not go to the AI again. If the AI reports personal data in a file, we do not keep the result. This check can miss something.</li>
+  <li><strong>Short links and QR codes.</strong> Only if a teacher creates one, a copy of that worksheet is kept for 90 days. When a student opens it, our server and the hosting provider see that request (link, IP address and time). Long links hold the worksheet themselves and do not do this.</li>
+  <li><strong>Usage counters.</strong> We count wrong codes, requests and conversions, to stop abuse and control costs. These counters use a keyed hash of the IP address or e-mail address, a short label of the code, or the name that a school gave to a teacher&rsquo;s code. We never store the IP address itself. They end after at most 2 days. The balance of a paid plan has its own counters (see the table).</li>
+  <li><strong>Login.</strong> You type your code once. It is not saved in your browser. Your browser tab keeps a login token and what your plan allows. Our server keeps only a hash of the token and deletes it when you log out, or after 14 days.</li>
+  <li><strong>Orders.</strong> You pay on a page run by Stripe, so your card details never reach our server. With your order, Stripe keeps your country, what you confirmed, when you confirmed it, and the version of the terms. Stripe gives our server your e-mail address and billing country. We use them to check and confirm the order, and we do not store them. We read the address from Stripe again when we have to write to you about your contract, for example before a renewal or to send a lost code.</li>
+  <li><strong>Accounts.</strong> For each customer, we keep the plans and their dates, the balances, Stripe&rsquo;s order and subscription numbers, extra features, the name and colour chosen for worksheets, and the labels and dates of team codes. Codes are kept only as hashes. The order numbers link the record to your details in Stripe. Please do not use full names as labels.</li>
+  <li><strong>Free trial.</strong> To allow one trial per person, we keep a keyed hash of the e-mail address and of Stripe&rsquo;s identifier for the card. They cannot be turned back into the address or the card number without our secret key.</li>
+  <li><strong>Forms without login.</strong> If you withdraw from a contract or terminate one with the form, we send your name, e-mail address and order details by e-mail to you and to the operator. The server does not store them.</li>
+  <li><strong>Hosting logs.</strong> Our hosting provider (Vercel) may record technical data such as the IP address and time of each request.</li>
 </ul>
-<p>Vocabloom never receives a student&rsquo;s name, answers, score, review deck or reading history.</p>
+<p>Students who open a worksheet from a link do not send us their name, answers, score, review deck or reading history.</p>
 
-<h3>Only on a student&rsquo;s own device</h3>
+<h3>Student mode</h3>
+<p>Only with a student plan, a student sends their own sheet to our server. It is cleaned and converted as described above. The student must first confirm that it has no personal data. If the AI reports personal data, the student gets no worksheet and we keep no result. No name or e-mail address of the student is needed. The finished page is kept only on the student&rsquo;s device. The buyer gives the student a code, and we keep its hash and how many sheets were used.</p>
+
+<h3>Only on the device</h3>
 <ul>
-  <li><strong>Worksheet links.</strong> A normal share link stores the worksheet inside the link itself, in the part after the <code>#</code>. That part is not sent to our server when a student opens the link.</li>
-  <li><strong>Answers.</strong> A student can type a name and answer the exercises. Name, answers and progress stay in that device&rsquo;s browser (local storage) so the student can continue later. Teachers cannot see them.</li>
-  <li><strong>Review deck (the student chooses).</strong> If a student presses <em>Save to my review deck</em>, the questions they got wrong are kept in that device&rsquo;s local storage, with the worksheet&rsquo;s title, and come back on later days. Nothing is sent. Without that choice nothing is kept.</li>
-  <li><strong>Recent worksheets.</strong> The app remembers the title and link of the last few worksheets opened, so they can be found again.</li>
-  <li><strong>Offline copy.</strong> The browser keeps a copy of the app, and of worksheets opened through short links, so they open without a connection.</li>
-  <li><strong>Listen buttons.</strong> The buttons that read a question aloud use the voices that come with the phone or browser. Only the worksheet&rsquo;s own text is read, never a student&rsquo;s name or answers, and Vocabloom prefers voices that run on the device. Some browsers offer an online voice run by the browser&rsquo;s maker: if the student&rsquo;s browser chooses one, the text of that question is processed by that company.</li>
+  <li><strong>Worksheet links.</strong> A long link keeps the worksheet after the <code>#</code>. The browser does not send that part to our server.</li>
+  <li><strong>Answers.</strong> A name, if the student types one, and the answers stay in that browser. Teachers cannot see them.</li>
+  <li><strong>Review deck (the student chooses).</strong> If a student presses <em>Save to my review deck</em>, the questions they got wrong are kept in that browser. Without that choice, nothing is kept.</li>
+  <li><strong>Recent worksheets.</strong> The browser remembers the title and link of the last few worksheets and, in student mode, the last sheet.</li>
+  <li><strong>Offline copy.</strong> The browser keeps a copy of the app and of worksheets opened through short links.</li>
+  <li><strong>Listen buttons.</strong> They use the voices of the phone or browser and read only the text of the worksheet. Vocabloom prefers voices that run on the device. If the browser uses an online voice, its maker processes that text.</li>
 </ul>
-<p><strong>Deleting it.</strong> On the home page (<em>My review deck</em>), <em>Delete my deck</em> removes the deck and <em>Clear everything on this device</em> removes answers, deck and recent worksheets. Clearing the site data in the browser removes everything, including the offline copy. On a shared computer, please clear it when you finish.</p>
+<p><strong>Deleting it.</strong> On the home page (<em>My review deck</em>), <em>Delete my deck</em> removes the deck, and <em>Clear everything on this device</em> removes answers, deck, recent worksheets and the last sheet. Clearing the site data in the browser also removes the offline copy. Please do this on a shared computer.</p>
 
 <h3>Cookies and similar technologies</h3>
-<p>Vocabloom sets no cookies, uses no analytics or advertising, and loads no fonts or scripts from other companies. The login token and the offline copy are stored on your device only because the service cannot work without them. Under the ePrivacy rules (Ireland: S.I. 336 of 2011; UK: the Privacy and Electronic Communications Regulations 2003), storing information on a device that is strictly necessary for a service you ask for does not need separate consent.</p>
+<p>Vocabloom sets no cookies, uses no analytics or advertising, and loads no fonts or scripts from other companies. It stores the items above on your device only because a function you ask for needs them. Such storage does not need separate consent (Ireland: S.I. 336 of 2011). Stripe&rsquo;s pages have their own notices.</p>
 
 <h2>Artificial intelligence</h2>
-<p>An AI service reads the teacher&rsquo;s PDF and builds the exercises. It may also write the hints and explanations that students see, and the student pages say so. The AI can make mistakes, so teachers are asked to check every exercise, answer, hint and explanation before sharing the link. Vocabloom makes no automated decisions about students: the score is feedback for practice and is not stored or sent anywhere. The score does not evaluate, grade or report on a student to the school.</p>
+<p>An AI service reads the clean PDF and writes the exercises. It may also write hints and explanations. Student pages say so, and each new worksheet has a machine-readable note. The AI can make mistakes, so teachers check every worksheet before they share it. In student mode, no teacher checks it first, and the page tells the student to ask a teacher if something looks wrong. The score is only feedback for practice. It is not sent to anyone and is not used to grade, assess or monitor students. There are no automated decisions with legal or similar effects.</p>
 
 <h2>Children and young people</h2>
-<p>Students may be children. The age at which a young person can give their own consent to an online service differs by country:</p>
-<ul>
-  <li><strong>Ireland:</strong> 16 (Data Protection Act 2018, section 31), where the service relies on the child&rsquo;s consent. Below that age, a parent or guardian consents.</li>
-  <li><strong>Other EU countries:</strong> between 13 and 16, set by each country.</li>
-</ul>
-<p>Where the school provides Vocabloom to its students, the school normally relies on its own lawful basis (for example a public task), not on the student&rsquo;s consent, and it decides how students and their families are told. The school remains responsible for them and decides how the link is shared (for example inside its own virtual classroom). Vocabloom asks for no account, e-mail address or other identifier from a student: a name is optional and stays on the student&rsquo;s device, and so does the review deck. [Describe how the school informs students and parents or guardians.]</p>
+<p>Students may be children. A child never buys a plan. A parent, a guardian or the school buys the student plan and agrees to its use. Where an online service relies on a child&rsquo;s own consent, the age is 16 in Ireland (Data Protection Act 2018, section 31) and between 13 and 16 in other EU countries. Vocabloom does not rely on the child&rsquo;s own consent.</p>
+<p>A school decides on its own legal basis, informs students and families, and decides how links are shared. The <a href="student-privacy.html">student page</a> can help with this.</p>
 
 <h2>Please do not upload personal data</h2>
-<p>Worksheets should contain teaching material only. Do not upload files that contain names, photos, marks or other personal data of students or staff. Document properties, such as the author and the software that made the file, can also contain personal data: Vocabloom [removes them before the AI reads the file / does not remove them, see the school&rsquo;s instructions].</p>
+<p>Use teaching material only. Do not upload files that show names, photos, marks, addresses, or anything about the health, religion or family life of a real person. We remove document properties, but we cannot remove what the page itself shows. The AI tries to detect personal data, so a teacher can remove it before sharing. In student mode, such a sheet is refused. By then, the AI service has already read the file, so please check it first.</p>
 
-<h2>Why we process data and for how long</h2>
-<p>Purposes: to let teachers prepare interactive exercises, to let students practise them, to control misuse and costs, and, for paid plans, to manage the subscription.</p>
-<p>Legal basis (Article 6 GDPR): for a school, normally a public task or a legitimate interest, decided by the school; for an individual teacher, performance of the service they ask for; for the subscription, performance of the contract; for security and the limits on misuse, the legitimate interest of the operator. [Confirm for each case.]</p>
+<h2>Why we process data</h2>
+<table>
+  <tr><th>Purpose</th><th>Legal basis (Article 6 GDPR) [to be confirmed in the review]</th></tr>
+  <tr><td>To provide the service you ordered, and to send codes, confirmations, reminders and important changes</td><td>The contract, Article 6(1)(b). If you act for an organisation: legitimate interests, Article 6(1)(f)</td></tr>
+  <tr><td>To record and carry out withdrawals and terminations, and to keep tax records</td><td>Legal obligations, Article 6(1)(c)</td></tr>
+  <tr><td>To keep the service secure, control costs and allow one trial per person</td><td>Legitimate interests, Article 6(1)(f)</td></tr>
+  <tr><td>Student plans bought by a parent or guardian</td><td>For the buyer: the contract, Article 6(1)(b). For the student: legitimate interests, Article 6(1)(f), as set out in the impact assessment</td></tr>
+  <tr><td>Teaching by a school</td><td>Chosen by the school as controller</td></tr>
+</table>
+<p>You need to give the data marked as required to place an order. Without it, we cannot provide the service.</p>
+
+<h2>How long we keep it</h2>
 <table>
   <tr><th>What</th><th>How long</th></tr>
-  <tr><td>PDF files</td><td>Not kept by Vocabloom. Anthropic normally deletes within 30 days.</td></tr>
-  <tr><td>Converted worksheets, kept for repeat conversions</td><td>7 days</td></tr>
-  <tr><td>Short links</td><td>90 days, then the worksheet is deleted</td></tr>
-  <tr><td>Usage counters</td><td>At most 2 days</td></tr>
-  <tr><td>Login token</td><td>Until logout, or 14 days</td></tr>
-  <tr><td>Customer record (paid plans)</td><td>Until the subscription or validity ends, plus 30 days</td></tr>
-  <tr><td>Link between a Stripe order and a customer record</td><td>90 days</td></tr>
-  <tr><td>Link between a Stripe subscription and a customer record</td><td>400 days after the last paid renewal</td></tr>
-  <tr><td>Conversions used by a paid customer</td><td>Up to 800 days, depending on the plan</td></tr>
-  <tr><td>Payment and invoice records in Stripe</td><td>As long as tax law requires [confirm: normally 6 years in Ireland]</td></tr>
-  <tr><td>Hosting logs</td><td>Up to 1 day, depending on the hosting plan</td></tr>
-  <tr><td>On a student&rsquo;s device</td><td>Until the student deletes it, or clears the browser&rsquo;s site data</td></tr>
+  <tr><td>PDF files and clean copies</td><td>Not kept by Vocabloom. Anthropic: normally up to 30 days</td></tr>
+  <tr><td>Converted worksheets, for repeat conversions</td><td>7 days</td></tr>
+  <tr><td>Short links</td><td>90 days</td></tr>
+  <tr><td>Counters against abuse and for daily limits</td><td>At most 2 days</td></tr>
+  <tr><td>Login token</td><td>Until you log out, or 14 days</td></tr>
+  <tr><td>Account, with team codes and labels</td><td>Until the last plan ends, plus about 30 days. Accounts without an end date, which we make by hand: 2 years after the last change</td></tr>
+  <tr><td>Balances</td><td>Up to 70 days for monthly plans, 3 days for daily limits, and 800 days for packs and school plans</td></tr>
+  <tr><td>Link between a Stripe order and an account</td><td>At least 90 days, and as long as the account</td></tr>
+  <tr><td>Link between a Stripe subscription and an account</td><td>400 days after the last paid renewal</td></tr>
+  <tr><td>Hashes for the free trial</td><td>2 years</td></tr>
+  <tr><td>Note that a reminder was sent (no address)</td><td>90 days</td></tr>
+  <tr><td>Backups of accounts, links and balances</td><td>At most 30 days, kept by the operator on an encrypted device</td></tr>
+  <tr><td>Payment, invoice and consent records in Stripe</td><td>[Period required by tax law. Normally 6 years in Ireland; confirm.]</td></tr>
+  <tr><td>Withdrawals, terminations and messages in the operator&rsquo;s mailbox</td><td>[Period needed to prove that they were handled; confirm.]</td></tr>
+  <tr><td>E-mail records at Resend</td><td>[Confirm the period for this account.]</td></tr>
+  <tr><td>Hosting logs</td><td>[Confirm the period for this hosting plan.]</td></tr>
+  <tr><td>Data on the device</td><td>Until you delete it</td></tr>
 </table>
 
 <h2>Who else handles data</h2>
 <ul>
-  <li><strong>AI provider:</strong> Anthropic receives the PDF during a conversion. Anthropic is based in the United States.</li>
-  <li><strong>Hosting provider:</strong> Vercel receives technical request data. Server functions run in Dublin, Ireland; pages are delivered through its global network.</li>
-  <li><strong>Storage provider:</strong> Upstash keeps the converted worksheets, short links and usage counters described above. Region: Dublin, Ireland. [Confirm the region.]</li>
-  <li><strong>Payment provider:</strong> Stripe takes the payment for paid plans. It receives your name, e-mail address, billing and payment details. [Confirm the Stripe company, its role and the transfer safeguards.]</li>
-  <li><strong>E-mail provider:</strong> Resend sends the access codes and the withdrawal confirmations, so it receives your e-mail address and the text of those e-mails. [Confirm its data location and processing agreement.]</li>
+  <li><strong>AI provider:</strong> Anthropic receives the clean PDF. [Confirm the company, the place of processing and the agreement.]</li>
+  <li><strong>Hosting provider:</strong> Vercel receives technical request data. Our functions run in Dublin, Ireland, and pages are delivered through its global network. [Confirm the agreement.]</li>
+  <li><strong>Storage provider:</strong> Upstash keeps the server data described above. [Confirm the region and the agreement.]</li>
+  <li><strong>Payment provider:</strong> Stripe receives your name, e-mail address, billing and payment details and what you confirmed. For some tasks, such as preventing fraud, it decides for itself how it uses them. [Confirm the company, its roles and the agreement.]</li>
+  <li><strong>E-mail provider:</strong> Resend receives the address and text of the e-mails we send, including access codes. [Confirm the place of processing and the agreement.]</li>
+  <li><strong>The operator&rsquo;s mailbox:</strong> Google (Gmail) receives withdrawals, terminations and messages sent to the operator. [Confirm the agreement, or use a business mailbox.]</li>
 </ul>
-<p>Each of them processes data under a written agreement. The school, or the operator, should keep a copy of each agreement.</p>
-
-<h2>How the data is protected</h2>
-<p>Connections are encrypted (HTTPS). The tool uses strict browser security rules, limits repeated wrong access codes and conversions, checks everything the AI returns before showing it, keeps no student accounts and no student answers on any server, and stores IP addresses only in scrambled form. Security problems can be reported as described in the project&rsquo;s security policy (see <code>/.well-known/security.txt</code>).</p>
+<p>We do not sell personal data.</p>
 
 <h2>Transfers outside the European Economic Area</h2>
-<p>The AI provider processes data in the United States. For transfers from the EU, the safeguards are the Standard Contractual Clauses in the provider&rsquo;s Data Processing Addendum. [Confirm which applies: the Standard Contractual Clauses, or the EU-US Data Privacy Framework if the provider is certified.]</p>
+<p>Some of these providers, or their own providers, may process data in the United States or other countries. This is allowed only with a legal safeguard, such as an adequacy decision (including the EU-US Data Privacy Framework for certified companies) or the Standard Contractual Clauses. [Confirm the safeguard for each provider.] You can ask us for a copy.</p>
+
+<h2>How the data is protected</h2>
+<p>Connections are encrypted (HTTPS). Codes and login tokens are kept only as hashes. Only the page&rsquo;s own script may run. We limit guesses and conversions, check everything the AI returns, and keep access rights small. Please report a security problem as described in <code>/.well-known/security.txt</code>. No system is completely secure.</p>
 
 <h2>Your rights</h2>
-<p><strong>Under the GDPR (Ireland and the rest of the EU):</strong> you can ask for access to your data, correction, erasure, restriction, data portability, and you can object to processing. You can complain to a supervisory authority. In Ireland this is the <a href="https://www.dataprotection.ie" rel="noopener">Data Protection Commission</a>. In another EU country, it is the authority of that country.</p>
-<p>Contact alexandrocunha4@gmail.com to use these rights. Students under the age in the table above can be helped by a parent or guardian. Where the school is the controller, a request may be passed to the school, which must answer it.</p>
+<p>You can ask for access to your data, for correction, deletion, restriction or a copy you can take with you. <strong>You can object to processing that is based on legitimate interests.</strong> Write to alexandrocunha4@gmail.com. To find your record, we need the order number or the e-mail address of the order, and we will check that it is yours. Parents and guardians can use these rights for their child. If a school is the controller, we pass the request to the school.</p>
+<p>You can complain to a supervisory authority, for example where you live or work. In Ireland, this is the <a href="https://www.dataprotection.ie" rel="noopener">Data Protection Commission</a>.</p>
 
 <h2>Changes to this notice</h2>
-<p>When the way we use data changes, this notice will be updated and the date at the top changed.</p>
+<p>When the way we use data changes, we update this page and its date. We also tell active customers by e-mail about important changes.</p>
 
-<p><a href="/">Back to Vocabloom</a> &middot; <a href="terms.html">Terms of use and licence</a></p>
+<p><a href="/">Back to Vocabloom</a> &middot; <a href="/#contract">Withdraw from contract here</a> &middot; <a href="terms.html">Terms of use</a> &middot; <a href="privacy.html">Privacy notice</a></p>
 </main>
 </body>
 </html>
