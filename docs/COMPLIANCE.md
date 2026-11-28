@@ -92,7 +92,7 @@ The review deck (spaced repetition) is only a study aid on the student's own pho
 
 ## 7. Artificial intelligence (EU AI Act)
 
-- **Transparency:** teachers are told the AI can make mistakes and must review the exercises. Every interactive page ends with "This page was created with AI and may contain mistakes.", and printed worksheets have a similar note, and new worksheets have a machine-readable note. A reviewer must check Article 50, **also for its date of 2 December 2026** (see [`legal/review-questions.md`](legal/review-questions.md)).
+- **Transparency:** teachers are told the AI can make mistakes and must review the exercises. Every interactive page ends with "This page was created with AI and may contain mistakes.", and printed worksheets have a similar note, and new worksheets have a machine-readable note. On 28 November 2026 the operator said that this is enough. No legal advice about it is recorded, so a reviewer should still check Article 50, **also for its date of 2 December 2026** (see [`legal/review-questions.md`](legal/review-questions.md)).
 - **Risk level:** Vocabloom gives practice feedback only. It does not decide admission, assessment results or progression, and it does not monitor students. The review deck schedules practice questions on the device; it does not evaluate the student. If a future version used scores to grade or evaluate students, re-check the AI Act's rules for education systems.
 - **Human oversight:** the review step exists so that a teacher approves the content before students see it. **Student mode has no such step**, so its impact assessment must cover this. A worksheet converted earlier is shown again as such, with a **Convert again** button.
 

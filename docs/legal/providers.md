@@ -1,11 +1,11 @@
 # Providers: what their documents say
 
-> Read on **28 November 2026**. This is not legal advice. Check it again before sales open, then every three months, and keep a copy of each agreement with its date. It does not say which plan or options **your** accounts use.
+> Read on **28 November 2026**. This is not legal advice. Check it again before sales open, then every three months, and keep a copy of each agreement with its date. It says which plan or options **your** accounts use only where a setting was checked.
 > **(s)** marks something read only in an automatic summary. Read the original before you rely on it.
 
 ## Act on these first
 
-1. **Vercel can use content from trial accounts to train AI.** For Hobby and **trial Pro**, section 3 of its [terms](https://vercel.com/legal/terms) (19 October 2026) allows this. It also allows sharing the content with third parties, which can use it to improve their products. "Your Content" is defined broadly and includes data that is sent or stored. The terms do not say if this includes data that only passes through a function, such as a worksheet. **Opt out now in the team's account settings, and use a paid Pro plan**, where training is off unless you switch it on. The terms do not say what happens to content already used.
+1. **Vercel can use content from trial accounts to train AI.** For Hobby and **trial Pro**, section 3 of its [terms](https://vercel.com/legal/terms) (19 October 2026) allows this. It also allows sharing the content with third parties, which can use it to improve their products. "Your Content" is defined broadly and includes data that is sent or stored. The terms do not say if this includes data that only passes through a function, such as a worksheet. On a paid Pro plan, training is off unless you switch it on. The terms do not say what happens to content already used. **Checked in the account on 28 November 2026:** the paid Pro plan is active (28 November to 28 December 2026), and "Improve models with my data" is off. Before that day, the account was on a Pro trial. We did not see the setting during the trial.
 2. **Vercel's agreement covers only Pro and Enterprise.** Section 1 of the [DPA](https://vercel.com/legal/dpa) says so, and it does not mention trials. Hobby is only for personal or non-commercial use (section 4 of the terms). A [trial](https://vercel.com/docs/plans/pro-plan/trials) lasts up to 14 days, and without a payment method the account then goes back to Hobby. **Do not process school or customer data on a trial or on Hobby.**
 3. **Upstash can delete a free database after one week without requests**, and a paid one after three months ([terms](https://upstash.com/trust/terms.pdf), April 2025). It can also delete an inactive account. Use a paid plan before the first sale.
 4. **Resend keeps the text of e-mails, so also the access codes, for 30 days in the United States** on Free, Pro and Scale. Sending from Ireland does not change this. Resend can switch off content storage for US$50 a month, but only for some accounts ([conditions](https://resend.com/docs/knowledge-base/how-do-i-ensure-sensitive-data-isnt-stored-on-resend.md)). Another solution is to send a link that works once instead of the code. That is not built.
@@ -39,7 +39,8 @@
 
 ## What to do
 
-- [ ] **Vercel:** opt out of training, start a paid Pro plan, check the training setting again, and e-mail privacy@vercel.com to get news about sub-processors.
+- [x] **Vercel:** start a paid Pro plan and check that training is off (28 November 2026).
+- [ ] **Vercel:** save the agreement, and e-mail privacy@vercel.com to get news about sub-processors. Observability Plus is on for the team. Check that the project uses it, or turn it off to keep logs for a shorter time, and then update the privacy notice.
 - [ ] **Upstash:** choose a paid plan, decide about encryption of stored data and backups, subscribe on the trust page, and ask which terms apply to a database bought through Vercel.
 - [ ] **Resend:** download the signed agreement, choose a plan, check that tracking is off, and decide how to protect the codes.
 - [ ] **Stripe:** check the company in the account and on an invoice, and subscribe to sub-processor changes.

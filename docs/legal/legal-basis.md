@@ -49,4 +49,5 @@ What the app does, whether or not the duty applies to it:
 
 - Every interactive page ends with "This page was created with AI and may contain mistakes." This includes downloads, white-label pages and old links that open with the new version. Printed worksheets have a similar note. Files downloaded before this change keep the old text.
 - New worksheets have `"aiAssisted": true` in their data (links, short links, downloads). Pages have `data-ai-assisted="true"`, and printed files have `<meta name="ai-assisted" content="true">`.
+- On 28 November 2026 the operator said that this marking is enough. No legal advice about it is recorded here. The marking is not on vocabloom.io until this version is published. The live version only says that hints and explanations may be written with AI, and has no machine-readable note.
 - A person could remove this note. A reviewer should confirm whether Vocabloom is a provider or a deployer, whether an exception applies, and whether this marking is enough.

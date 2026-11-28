@@ -6,7 +6,7 @@ The 53 points of the review of 28 November 2026, in the same order.
 - **Draft:** written, but it needs your facts or a review.
 - **You:** only you can do it.
 
-**Do this now:** opt out of AI training in Vercel, and do not use a trial or Hobby plan for customers ([`legal/providers.md`](legal/providers.md)).
+**Do this now:** publish the AI note. **vocabloom.io does not have the new version yet**, and point 19 may have a date of 2 December 2026.
 
 Nothing can be sold yet. `node scripts/admin.js check` lists the settings and the gaps in the legal pages.
 
@@ -37,7 +37,7 @@ Nothing can be sold yet. `node scripts/admin.js check` lists the settings and th
 | 16 | Age and acceptance of the terms | **Done.** An empty box. The age is declared, not verified |
 | 17 | Log out | **Done** |
 | 18 | Data access and deletion | **Done** (`show`, `delete`). Stripe, Resend, mailbox and backups by hand |
-| 19 | Marking of AI content | **Draft.** A visible note at the end of every interactive page and printed worksheet, and a machine-readable note in new worksheets. **A visible note alone may not be enough.** **Ask now if Article 50 applies: the date may be 2 December 2026** |
+| 19 | Marking of AI content | **Draft.** A visible note at the end of every interactive page and printed worksheet, and a machine-readable note in new worksheets. On 28 November 2026 the operator said that this marking is enough. No legal advice about it is recorded here. **It is not on vocabloom.io until this version is published.** The live version only says that hints and explanations may be written with AI, and has no machine-readable note. **The date may be 2 December 2026** |
 
 ## 3. Functions needed to sell
 
@@ -64,7 +64,7 @@ Nothing can be sold yet. `node scripts/admin.js check` lists the settings and th
 |---|---|---|
 | 34 | Stripe | **You.** Steps in `PAYMENTS.md`. `scripts/stripe-test-setup.js` creates the test prices |
 | 35 | Resend | **You.** Check the domain and that tracking is off, choose a plan (Free allows 100 e-mails a day), and create the key. **Decide how to protect the codes**, because Resend keeps the text of e-mails for 30 days |
-| 36 | Vercel | **You. Opt out of AI training now and start a paid Pro plan.** Trial and Hobby content can be used for training, and the data agreement covers only Pro and Enterprise. Then add the settings. Keep live keys for the end. **Before testing payments, give Preview its own database:** Preview and Production now share `vocabloom-redis`. **Before selling, choose a paid Upstash plan:** this one is Free, "for trying out things" (500,000 commands a month, 250 MB, one database). **Upstash can delete a free database after one week without requests.** If the database stops answering, customers cannot log in. Vercel also suggested turning on 2FA, and the team was on a Pro trial, so check the plan you need after it |
+| 36 | Vercel | **The paid Pro plan is active, and AI training is off** (both seen in Vercel on 28 November 2026). Observability Plus is on, so the privacy notice says that logs are kept for up to 30 days. Update the legal pages if this changes. **You:** add the settings. Keep live keys for the end. **Before testing payments, give Preview its own database:** Preview and Production now share `vocabloom-redis`. **Before selling, choose a paid Upstash plan:** this one is Free, "for trying out things" (500,000 commands a month, 250 MB, one database). **Upstash can delete a free database after one week without requests.** If the database stops answering, customers cannot log in. |
 | 37 | Anthropic | **You.** Set a monthly spend limit |
 | 38 | GitHub | **No change needed** for `main`, which is already protected. A pull request to `main` is needed to publish |
 | 39 | Agreements with providers | **Draft.** `legal/providers.md` has the companies, roles, places, safeguards and sources. You: follow its checklist, save the agreements, and **move from free Gmail to a business mailbox** |

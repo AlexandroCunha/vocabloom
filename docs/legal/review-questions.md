@@ -4,7 +4,7 @@ Give the reviewer this list with [`legal-basis.md`](legal-basis.md) and the four
 
 ## Urgent
 
-1. **AI marking.** Is Vocabloom a provider or a deployer under Article 50 of the AI Act? Does 50(2) apply, or an exception? If it applies, is our marking enough for **2 December 2026**?
+1. **AI marking.** Is Vocabloom a provider or a deployer under Article 50 of the AI Act? Does 50(2) apply, or an exception? If it applies, is our marking enough for **2 December 2026**? (On 28 November 2026 the operator said that it is. No legal advice about it is recorded.)
 
 ## Solicitor (consumer and contract law)
 
