@@ -99,8 +99,8 @@ test('the live site refuses to convert when no access code is set at all', async
   await withEnv({ ANTHROPIC_API_KEY: 'k', VERCEL_ENV: 'production' }, async () => {
     const { call, calls } = setup();
     const refused = await call({ code: '' });
-    assert.equal(refused.status, 500);
-    assert.match(refused.json.error, /not configured/);
+    assert.equal(refused.status, 401, 'on the live site a code is always required, so nothing is open');
+    assert.match(refused.json.error, /access code/);
     assert.equal(calls.convert, 0);
   });
   await withEnv({ ANTHROPIC_API_KEY: 'k' }, async () => {
